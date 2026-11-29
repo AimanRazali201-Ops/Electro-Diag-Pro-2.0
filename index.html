@@ -243,6 +243,12 @@
       border: 1px solid rgba(239, 68, 68, 0.4);
     }
 
+    .pcb-wait {
+      color: #8b9bb4;
+      background: rgba(139, 155, 180, 0.12);
+      border: 1px solid rgba(139, 155, 180, 0.3);
+    }
+
     /* Two-Column Real Telemetry Grid */
     .lower-grid {
       display: grid;
@@ -301,6 +307,82 @@
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #10b981, #10b9c8, #f59e0b);
+      transition: width 0.08s linear;
+    }
+
+    /* Individual 9-Channel Signal Reader Grid */
+    .channel-section-title {
+      font-family: monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 14px 0 8px 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .channel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      font-family: monospace;
+    }
+
+    @media (max-width: 540px) {
+      .channel-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .channel-box {
+      background: var(--bg-row);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .channel-box.active {
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .channel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.66rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      gap: 4px;
+    }
+
+    .channel-val {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .channel-box.active .channel-val {
+      color: var(--green);
+    }
+
+    .mini-meter-track {
+      width: 100%;
+      height: 5px;
+      background: #0b0f19;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .mini-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #10b9c8);
       transition: width 0.08s linear;
     }
 
@@ -396,6 +478,64 @@
             <span id="val-bus" class="val">NO LINK</span>
           </div>
         </div>
+
+        <!-- Individual 9-Signal Live Telemetry Meters -->
+        <div class="channel-section-title">Individual Hardware &amp; Pot Signal Readers</div>
+        <div id="channel-grid" class="channel-grid">
+          <div class="channel-box" id="box-jack65">
+            <div class="channel-header"><span>6.5" JACK IN</span></div>
+            <div class="channel-val" id="val-jack65">NO SIGNAL</div>
+            <div class="mini-meter-track"><div class="mini-meter-fill" id="bar-jack65"></div></div>
+          </div>
+
+          <div class="channel-box" id="box-earphone35">
+            <div class="channel-header"><span>3.5" EARPHONE</span></div>
+            <div class="channel-val" id="val-earphone35">NO SIGNAL</div>
+            <div class="mini-meter-track"><div class="mini-meter-fill" id="bar-earphone35"></div></div>
+          </div>
+
+          <div class="channel-box" id="box-pickup">
+            <div class="channel-header"><span>GUITAR PICKUP</span></div>
+            <div class="channel-val" id="val-pickup">-- dBFS</div>
+            <div class="mini-meter-track"><div class="mini-meter-fill" id="bar-pickup"></div></div>
+          </div>
+
+          <div class="channel-box" id="box-speaker">
+            <div class="channel-header"><span>SPEAKER OUT</span></div>
+            <div class="channel-val" id="val-speaker">NO SIGNAL</div>
+            <div class="mini-meter-track"><div class="mini-meter-fill" id="bar-speaker"></div></div>
+          </div>
+
+          <div class="channel-box" id="box-volPot">
+            <div class="channel-header"><span>VOLUME POT</span></div>
+            <div class="channel-val" id="val-volPot">IDLE</div>
+            <div class="mini-meter-track"><div class="mini-meter-fill" id="bar-volPot"></div></div>
+          </div>
+
+          <div class="channel-box" id="box-powerPot">
+            <div class="channel-header"><span>POWER ON/OFF</span></div>
+            <div class="channel-val" id="val-powerPot">OFF / N/A</div>
+            <div class="mini-meter-track"><div class="mini-meter-fill" id="bar-powerPot"></div></div>
+          </div>
+
+          <div class="channel-box" id="box-killSwitch">
+            <div class="channel-header"><span>KILL SWITCH</span></div>
+            <div class="channel-val" id="val-killSwitch">IDLE</div>
+            <div class="mini-meter-track"><div class="mini-meter-fill" id="bar-killSwitch"></div></div>
+          </div>
+
+          <div class="channel-box" id="box-mainBoard">
+            <div class="channel-header"><span>MAIN BOARD CHIP</span></div>
+            <div class="channel-val" id="val-mainBoard">OFFLINE</div>
+            <div class="mini-meter-track"><div class="mini-meter-fill" id="bar-mainBoard"></div></div>
+          </div>
+
+          <div class="channel-box" id="box-builtinSpk">
+            <div class="channel-header"><span>BUILT-IN SPK</span></div>
+            <div class="channel-val" id="val-builtinSpk">NO SIGNAL</div>
+            <div class="mini-meter-track"><div class="mini-meter-fill" id="bar-builtinSpk"></div></div>
+          </div>
+        </div>
       </section>
 
       <!-- RIGHT BOX: Real Electrical Rail & WebHID / Probe Telemetry -->
@@ -447,6 +587,20 @@
   </div>
 
   <script>
+    function createEmptyChannels() {
+      return {
+        jack65:     { received: false, reading: "NO SIGNAL", pct: 0, detail: "Waiting for 6.5\" input channel / telemetry" },
+        earphone35: { received: false, reading: "NO SIGNAL", pct: 0, detail: "Waiting for 3.5\" earphone sense / telemetry" },
+        pickup:     { received: false, reading: "-- dBFS",   pct: 0, detail: "Waiting for USB Audio DSP pickup stream" },
+        speaker:    { received: false, reading: "NO SIGNAL", pct: 0, detail: "Waiting for speaker output path" },
+        volPot:     { received: false, reading: "IDLE",      pct: 0, detail: "Turn volume knob to verify HID/MIDI packet" },
+        powerPot:   { received: false, reading: "OFF / N/A", pct: 0, detail: "Waiting for MCU / VBUS power state" },
+        killSwitch: { received: false, reading: "IDLE",      pct: 0, detail: "Press kill switch to verify HID/MIDI trigger" },
+        mainBoard:  { received: false, reading: "OFFLINE",   pct: 0, detail: "Waiting for Main Board MCU enumeration" },
+        builtinSpk: { received: false, reading: "NO SIGNAL", pct: 0, detail: "Run loopback test or probe amp rail" }
+      };
+    }
+
     const realState = {
       typeCScanActive: false,   // True when "🎹 Scan & Sync PCB" is pressed for Type-C cable
       connected: false,         // True when Type-C device is detected
@@ -455,6 +609,7 @@
       vidPid: "-- : --",
       externalEndpoints: [],
       hasMidiPort: false,
+      hasAudioOut: false,
       // Dedicated WebHID State
       hasHidPort: false,
       hidDeviceName: "",
@@ -463,6 +618,7 @@
       hidReportId: null,
       hidEventCount: 0,
       lastHidHex: "",
+      prevHidBytes: null,
       uiResponsive: false,
       midiEventCount: 0,
       lastControlPacket: "",
@@ -478,7 +634,9 @@
       vbus: null,
       curr: null,
       ohms: null,
-      subsystems: [] // Holds live PCB modules: [{ port, code, name, detail, status }]
+      subsystems: [], // Holds live PCB modules: [{ port, code, name, detail, status }]
+      // 9 Individual Hardware Signal Channels
+      channels: createEmptyChannels()
     };
 
     let audioCtx = null;
@@ -500,6 +658,30 @@
       logBox.scrollTop = logBox.scrollHeight;
     }
 
+    // Update UI for all 9 individual signal boxes in "Real USB Audio DSP & Signal Reader"
+    function renderChannelReaders() {
+      const keys = [
+        "jack65", "earphone35", "pickup",
+        "speaker", "volPot", "powerPot",
+        "killSwitch", "mainBoard", "builtinSpk"
+      ];
+      keys.forEach(k => {
+        const ch = realState.channels[k];
+        const box = document.getElementById(`box-${k}`);
+        const valEl = document.getElementById(`val-${k}`);
+        const barEl = document.getElementById(`bar-${k}`);
+        if (!box || !valEl || !barEl) return;
+
+        valEl.textContent = ch.reading;
+        barEl.style.width = `${Math.max(0, Math.min(100, ch.pct))}%`;
+        if (ch.received) {
+          box.classList.add("active");
+        } else {
+          box.classList.remove("active");
+        }
+      });
+    }
+
     // Reset Type-C Cable & WebHID telemetry when cable is unplugged
     async function resetTypeCTelemetry(reason = "") {
       realState.typeCScanActive = false;
@@ -509,6 +691,7 @@
       realState.vidPid = "-- : --";
       realState.externalEndpoints = [];
       realState.hasMidiPort = false;
+      realState.hasAudioOut = false;
       realState.hasHidPort = false;
       realState.hidDeviceName = "";
       realState.hidVidPid = "-- : --";
@@ -516,9 +699,11 @@
       realState.hidReportId = null;
       realState.hidEventCount = 0;
       realState.lastHidHex = "";
+      realState.prevHidBytes = null;
       realState.uiResponsive = false;
       realState.midiEventCount = 0;
       realState.lastControlPacket = "";
+      realState.channels = createEmptyChannels();
 
       if (realState.telemetrySourceType === "WEBHID") {
         realState.telemetrySourceType = "NONE";
@@ -534,6 +719,7 @@
       openedHidDevices = [];
 
       stopRealAudioAnalyser();
+      renderChannelReaders();
       if (reason) log(reason);
       renderDiagnosis();
     }
@@ -571,14 +757,131 @@
       if (trimmed.startsWith("{")) {
         try {
           const data = JSON.parse(trimmed);
-          if (data.vbus !== undefined) { realState.vbus = parseFloat(data.vbus); updated = true; }
+          if (data.vbus !== undefined) {
+            realState.vbus = parseFloat(data.vbus);
+            if (realState.vbus > 3.0) {
+              realState.channels.powerPot = {
+                received: true,
+                reading: `ON (${realState.vbus.toFixed(2)}V)`,
+                pct: 100,
+                detail: `Power Rail Active at ${realState.vbus.toFixed(2)}V`
+              };
+            }
+            updated = true;
+          }
           if (data.curr !== undefined) { realState.curr = parseFloat(data.curr); updated = true; }
-          if (data.ohms !== undefined) { realState.ohms = parseFloat(data.ohms); updated = true; }
+          if (data.ohms !== undefined) {
+            realState.ohms = parseFloat(data.ohms);
+            if (realState.ohms >= 3.5 && realState.ohms <= 32) {
+              realState.channels.builtinSpk = {
+                received: true,
+                reading: `${realState.ohms.toFixed(1)} Ω LOAD`,
+                pct: 100,
+                detail: `Built-in Speaker Coil Verified (${realState.ohms.toFixed(1)} Ω)`
+              };
+            }
+            updated = true;
+          }
+
+          // Direct JSON telemetry mapping for the 9 hardware signals (from ESP32 or WebHID)
+          if (data.jack65 !== undefined) {
+            const active = Boolean(data.jack65);
+            realState.channels.jack65 = {
+              received: active,
+              reading: active ? (typeof data.jack65 === "number" && data.jack65 > 1 ? `${data.jack65}` : "ACTIVE") : "NO SIGNAL",
+              pct: active ? 100 : 0,
+              detail: active ? `6.5" Jack Signal Verified (${sourceType})` : "No 6.5\" Jack Signal"
+            };
+            updated = true;
+          }
+          if (data.earphone35 !== undefined) {
+            const active = Boolean(data.earphone35);
+            realState.channels.earphone35 = {
+              received: active,
+              reading: active ? "CONNECTED" : "NO SIGNAL",
+              pct: active ? 100 : 0,
+              detail: active ? `3.5" Earphone Jack Inserted (${sourceType})` : "No 3.5\" Earphone Detected"
+            };
+            updated = true;
+          }
+          if (data.pickup !== undefined) {
+            const active = Boolean(data.pickup);
+            realState.channels.pickup = {
+              received: active,
+              reading: typeof data.pickup === "number" ? `${data.pickup}` : (active ? "ACTIVE" : "NO SIGNAL"),
+              pct: active ? 100 : 0,
+              detail: active ? `Guitar Pickup Signal Verified (${sourceType})` : "No Pickup Signal"
+            };
+            updated = true;
+          }
+          if (data.speaker !== undefined) {
+            const active = Boolean(data.speaker);
+            realState.channels.speaker = {
+              received: active,
+              reading: active ? "ACTIVE" : "NO SIGNAL",
+              pct: active ? 100 : 0,
+              detail: active ? `Speaker Line Signal Verified (${sourceType})` : "No Speaker Signal"
+            };
+            updated = true;
+          }
+          if (data.vol_pot !== undefined) {
+            realState.channels.volPot = {
+              received: true,
+              reading: `${data.vol_pot}`,
+              pct: typeof data.vol_pot === "number" ? Math.min(100, Math.max(0, data.vol_pot)) : 100,
+              detail: `Volume Pot Telemetry: ${data.vol_pot} (${sourceType})`
+            };
+            updated = true;
+          }
+          if (data.power_pot !== undefined) {
+            const active = Boolean(data.power_pot);
+            realState.channels.powerPot = {
+              received: active,
+              reading: active ? "ON" : "OFF",
+              pct: active ? 100 : 0,
+              detail: active ? `Power Switch ON (${sourceType})` : "Power Switch OFF"
+            };
+            updated = true;
+          }
+          if (data.kill_switch !== undefined) {
+            const active = Boolean(data.kill_switch);
+            realState.channels.killSwitch = {
+              received: true,
+              reading: active ? "MUTED / TRIG" : "OPEN / READY",
+              pct: active ? 100 : 35,
+              detail: `Kill Switch State: ${active ? "TRIGGERED" : "READY"} (${sourceType})`
+            };
+            updated = true;
+          }
+          if (data.main_board !== undefined) {
+            const active = Boolean(data.main_board);
+            realState.channels.mainBoard = {
+              received: active,
+              reading: active ? "MCU ACTIVE" : "FAULT",
+              pct: active ? 100 : 0,
+              detail: active ? `Main Board Chip Alive (${sourceType})` : "Main Board No Response"
+            };
+            updated = true;
+          }
+          if (data.builtin_spk !== undefined) {
+            const active = Boolean(data.builtin_spk);
+            realState.channels.builtinSpk = {
+              received: active,
+              reading: active ? "ACTIVE" : "NO SIGNAL",
+              pct: active ? 100 : 0,
+              detail: active ? `Built-in Speaker Signal Verified (${sourceType})` : "No Built-in Speaker Signal"
+            };
+            updated = true;
+          }
+
           if (Array.isArray(data.modules)) {
             realState.subsystems = data.modules;
             updated = true;
           }
-          if (updated) realState.telemetrySourceType = sourceType;
+          if (updated) {
+            realState.telemetrySourceType = sourceType;
+            renderChannelReaders();
+          }
           return updated;
         } catch (_) {}
       }
@@ -607,7 +910,10 @@
         }
       }
 
-      if (updated) realState.telemetrySourceType = sourceType;
+      if (updated) {
+        realState.telemetrySourceType = sourceType;
+        renderChannelReaders();
+      }
       return updated;
     }
 
@@ -622,9 +928,19 @@
         micStream = await navigator.mediaDevices.getUserMedia(constraints);
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const source = audioCtx.createMediaStreamSource(micStream);
+
+        // Split stereo channels if available (Ch 0 = Guitar Pickup, Ch 1 = 6.5" Aux/Jack if dual-channel)
+        const channelCount = source.channelCount || 1;
+        const splitter = audioCtx.createChannelSplitter(Math.max(2, channelCount));
         analyserNode = audioCtx.createAnalyser();
         analyserNode.fftSize = 2048;
+
+        const ch2Analyser = audioCtx.createAnalyser();
+        ch2Analyser.fftSize = 2048;
+
         source.connect(analyserNode);
+        source.connect(splitter);
+        try { splitter.connect(ch2Analyser, 1); } catch (_) {}
 
         // Immediately clear Type-C readings when the USB audio track ends (cable unplugged)
         micStream.getAudioTracks().forEach(track => {
@@ -643,6 +959,7 @@
         document.getElementById("val-bus").textContent = "D+/D- ACTIVE";
 
         const buffer = new Float32Array(analyserNode.fftSize);
+        const ch2Buffer = new Float32Array(ch2Analyser.fftSize);
         let frameCount = 0;
 
         function sampleLoop() {
@@ -667,6 +984,35 @@
           document.getElementById("rms-bar").style.width = `${pct}%`;
           document.getElementById("val-rms").textContent = `${db.toFixed(1)} dBFS`;
           document.getElementById("val-noise").textContent = `${realState.noiseFloorDb.toFixed(1)} dB`;
+
+          // Update Guitar Pickup live channel meter from real USB Audio DSP input
+          const pickupHasSignal = db > -68.0;
+          if (pickupHasSignal) {
+            realState.channels.pickup.received = true;
+            realState.channels.pickup.detail = `Live Pickup Signal (${db.toFixed(1)} dBFS)`;
+          }
+          realState.channels.pickup.reading = `${db.toFixed(1)} dBFS`;
+          realState.channels.pickup.pct = pct;
+
+          // Check discrete Ch 2 for 6.5" Jack Input if multi-channel USB interface
+          if (channelCount >= 2) {
+            ch2Analyser.getFloatTimeDomainData(ch2Buffer);
+            let sumSq2 = 0;
+            for (let i = 0; i < ch2Buffer.length; i++) sumSq2 += ch2Buffer[i] * ch2Buffer[i];
+            const rms2 = Math.sqrt(sumSq2 / ch2Buffer.length);
+            const db2 = rms2 > 0.000001 ? 20 * Math.log10(rms2) : -96.0;
+            if (db2 > -68.0) {
+              const pct2 = Math.max(0, Math.min(100, ((db2 + 90) / 90) * 100));
+              realState.channels.jack65 = {
+                received: true,
+                reading: `${db2.toFixed(1)} dBFS`,
+                pct: pct2,
+                detail: `6.5" Ch2 Signal Active (${db2.toFixed(1)} dBFS)`
+              };
+            }
+          }
+
+          renderChannelReaders();
 
           if (frameCount % 30 === 0) {
             renderDiagnosis();
@@ -707,7 +1053,6 @@
     }
 
     // Evaluate ONLY real hardware readings into OK (green), IN ISSUE (yellow), or ERROR (red)
-    // Formatted starting with [PORT NAME] CODE • Name & Condition
     function evaluateRealPcbHealth() {
       const rows = [];
 
@@ -803,6 +1148,37 @@
             cls: "pcb-ok"
           });
         }
+
+        // 5. All 9 Dedicated Port, Pot & Chip Signal Status Rows
+        const signalChecks = [
+          { tag: "[6.5\" JACK]",    code: "SIG-01", okTitle: "6.5\" Jack Input Signal Received",       waitTitle: "6.5\" Jack Input — No Signal / Waiting",       ch: realState.channels.jack65 },
+          { tag: "[3.5\" EARPHONE]",code: "SIG-02", okTitle: "3.5\" Earphone Input Signal Received",   waitTitle: "3.5\" Earphone Input — No Signal / Waiting",   ch: realState.channels.earphone35 },
+          { tag: "[PICKUP]",        code: "SIG-03", okTitle: "Guitar Pickup Signal Received",          waitTitle: "Guitar Pickup — Listening (Pluck String)",     ch: realState.channels.pickup },
+          { tag: "[SPEAKER]",       code: "SIG-04", okTitle: "Speaker Signal Received",                waitTitle: "Speaker — No Output Signal / Waiting",         ch: realState.channels.speaker },
+          { tag: "[VOLUME POT]",    code: "SIG-05", okTitle: "Volume Pot Signal Received",             waitTitle: "Volume Pot — Waiting (Turn Knob)",             ch: realState.channels.volPot },
+          { tag: "[POWER POT]",     code: "SIG-06", okTitle: "Power ON/OFF Pot Signal Received",       waitTitle: "Power ON/OFF Pot — Waiting",                   ch: realState.channels.powerPot },
+          { tag: "[KILL SWITCH]",   code: "SIG-07", okTitle: "Kill Switch Pot Signal Received",        waitTitle: "Kill Switch Pot — Waiting (Press Switch)",     ch: realState.channels.killSwitch },
+          { tag: "[MAIN BOARD]",    code: "SIG-08", okTitle: "Main Board Chip Signal Received",        waitTitle: "Main Board Chip — No Response",                ch: realState.channels.mainBoard },
+          { tag: "[BUILT-IN SPK]",  code: "SIG-09", okTitle: "Built-in Speaker Signal Received",       waitTitle: "Built-in Speaker — Run Loopback / Probe",      ch: realState.channels.builtinSpk }
+        ];
+
+        signalChecks.forEach(item => {
+          if (item.ch.received) {
+            rows.push({
+              tag: item.tag,
+              detail: `${item.code} • ${item.okTitle} (${item.ch.detail})`,
+              status: "SIGNAL RECEIVED",
+              cls: "pcb-ok"
+            });
+          } else {
+            rows.push({
+              tag: item.tag,
+              detail: `${item.code} • ${item.waitTitle}`,
+              status: "NO SIGNAL",
+              cls: "pcb-wait"
+            });
+          }
+        });
       }
 
       // B. Subsystems & Rail Telemetry (From either Live WebHID Input Reports or Bluetooth WebSerial Probe)
@@ -931,6 +1307,7 @@
         linkStatus.textContent = "WAITING FOR TYPE-C CONNECTION";
         linkDesc.innerHTML = 'Plug in your <strong>Smart Guitar / Audio Interface</strong> using a Type-C data cable, then click <strong>🎹 Scan &amp; Sync PCB</strong> to read all live Type-C electronics (WebHID, Audio DSP, WebMIDI &amp; WebUSB). Use <strong>🔌 Hardware Probe (WebSerial)</strong> to connect via Bluetooth.';
         deviceList.innerHTML = "";
+        renderChannelReaders();
         return;
       }
 
@@ -987,6 +1364,7 @@
       });
 
       deviceList.innerHTML = html;
+      renderChannelReaders();
     }
 
     // Bind & listen to a real WebHID interface
@@ -1038,6 +1416,31 @@
           .trim();
 
         const parsedTelemetry = parseRealTelemetryFrame(asciiText, "WEBHID");
+
+        // If raw binary HID report (e.g. rotary pot or switch press), map real byte updates to Pot / Switch readers
+        if (!parsedTelemetry && bytes.length > 0) {
+          const primaryByte = bytes[0];
+          const secondaryByte = bytes.length > 1 ? bytes[1] : bytes[0];
+          const pctVal = Math.round((primaryByte / 255) * 100);
+
+          realState.channels.volPot = {
+            received: true,
+            reading: `0x${primaryByte.toString(16).toUpperCase().padStart(2, "0")} (${pctVal}%)`,
+            pct: pctVal,
+            detail: `WebHID Control Packet [0x${hex}]`
+          };
+
+          if (realState.prevHidBytes && bytes.length > 1 && bytes[1] !== realState.prevHidBytes[1]) {
+            realState.channels.killSwitch = {
+              received: true,
+              reading: `SW 0x${secondaryByte.toString(16).toUpperCase().padStart(2, "0")}`,
+              pct: 100,
+              detail: `Switch State Transition Detected via WebHID`
+            };
+          }
+          realState.prevHidBytes = Array.from(bytes);
+        }
+
         log(`WebHID Live Report (ID 0x${event.reportId.toString(16)}): [${hex}]${parsedTelemetry ? " -> Telemetry Updated" : ""}`);
         renderDiagnosis();
       };
@@ -1046,7 +1449,6 @@
     }
 
     // 1. TYPE-C CABLE ONLY SCANNER ("🎹 Scan & Sync PCB")
-    // Scans WebHID, WebMIDI, USB Audio DSP, and WebUSB — NEVER opens Bluetooth/Serial port picker
     async function scanTypeCCableOnly(source = "Scan & Sync PCB", userInitiated = false) {
       if (scanLock) return;
       if (!userInitiated && !realState.typeCScanActive) return;
@@ -1061,8 +1463,9 @@
       let primaryInputDeviceId = null;
       let detectedVidPid = "-- : --";
       let midiFound = false;
+      let audioOutFound = false;
 
-      // A. Real Type-C WebHID Endpoints (Prompt user once on button click if no HID device is paired yet)
+      // A. Real Type-C WebHID Endpoints
       if ("hid" in navigator) {
         try {
           let hidDevs = await navigator.hid.getDevices();
@@ -1108,6 +1511,28 @@
                 realState.uiResponsive = true;
                 realState.midiEventCount++;
                 realState.lastControlPacket = Array.from(msg.data).map(b => b.toString(16).padStart(2, "0")).join(" ");
+
+                // Map real MIDI Control Change / Note packets to Pot / Kill Switch readers
+                const statusByte = msg.data[0] & 0xF0;
+                const d1 = msg.data[1] || 0;
+                const d2 = msg.data[2] || 0;
+                if (statusByte === 0xB0) {
+                  const pct = Math.round((d2 / 127) * 100);
+                  realState.channels.volPot = {
+                    received: true,
+                    reading: `CC#${d1}: ${pct}%`,
+                    pct: pct,
+                    detail: `MIDI CC#${d1} Value ${d2}/127`
+                  };
+                } else if (statusByte === 0x90 || statusByte === 0x80 || statusByte === 0xC0) {
+                  realState.channels.killSwitch = {
+                    received: true,
+                    reading: `TRIG 0x${d1.toString(16).toUpperCase()}`,
+                    pct: 100,
+                    detail: `MIDI Trigger [${realState.lastControlPacket}]`
+                  };
+                }
+
                 log(`Real MIDI packet from guitar LCD/controls: [${realState.lastControlPacket}]`);
                 renderDiagnosis();
               };
@@ -1125,7 +1550,7 @@
       }
       realState.hasMidiPort = midiFound;
 
-      // C. Real External Type-C USB Audio Endpoints (Built-in laptop mics/speakers excluded)
+      // C. Real External Type-C USB Audio Endpoints
       if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
         try {
           try {
@@ -1173,6 +1598,9 @@
                 if (d.kind === "audioinput" && !primaryInputDeviceId) {
                   primaryInputDeviceId = d.deviceId;
                 }
+                if (d.kind === "audiooutput") {
+                  audioOutFound = true;
+                }
                 const vpMatch = label.match(/\(([0-9a-fA-F]{4}:[0-9a-fA-F]{4})\)/);
                 if (vpMatch) detectedVidPid = vpMatch[1].toUpperCase();
               }
@@ -1182,6 +1610,7 @@
           log(`Audio enumeration notice: ${err.message}`);
         }
       }
+      realState.hasAudioOut = audioOutFound;
 
       // D. Already-Authorized Type-C WebUSB Devices
       if (navigator.usb && navigator.usb.getDevices) {
@@ -1207,6 +1636,41 @@
         if (detectedVidPid !== "-- : --") {
           realState.vidPid = detectedVidPid;
         }
+
+        // Verify real Main Board Chip & Power Bus state from active USB enumeration
+        const lowName = realState.deviceName.toLowerCase();
+        const isBootloaderMode =
+          lowName.includes("rockchip") ||
+          lowName.includes("loader") ||
+          lowName.includes("dfu") ||
+          lowName.includes("2207:");
+
+        if (!isBootloaderMode) {
+          realState.channels.mainBoard = {
+            received: true,
+            reading: "MCU SYNCED",
+            pct: 100,
+            detail: `MCU & USB Bus Enumerated (${realState.vidPid})`
+          };
+          if (!realState.channels.powerPot.received) {
+            realState.channels.powerPot = {
+              received: true,
+              reading: "ON (USB BUS)",
+              pct: 100,
+              detail: "Device Powered & Enumerated on Type-C Bus"
+            };
+          }
+        }
+
+        if (audioOutFound) {
+          realState.channels.speaker = {
+            received: true,
+            reading: "DAC READY",
+            pct: 100,
+            detail: "USB Audio Output DAC Endpoint Active"
+          };
+        }
+
         log(`Type-C cable synced (${found.length} endpoint(s)): ${found.map(f => f.name).join(" | ")}`);
         if (!realState.audioActive && primaryInputDeviceId) {
           await startRealAudioAnalyser(primaryInputDeviceId);
@@ -1284,6 +1748,15 @@
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start();
+      if (realState.connected && realState.hasAudioOut) {
+        realState.channels.speaker = {
+          received: true,
+          reading: "440Hz OUT",
+          pct: 100,
+          detail: "440Hz Sine Signal Sent to Speaker DAC"
+        };
+        renderDiagnosis();
+      }
       setTimeout(() => { osc.stop(); ctx.close(); }, 450);
       log("Sent real 440Hz sine test tone to active audio output.");
     });
@@ -1311,6 +1784,13 @@
         osc.stop();
         ctx.close();
         if (delta > 3.0) {
+          realState.channels.builtinSpk = {
+            received: true,
+            reading: `+${delta.toFixed(1)} dB RET`,
+            pct: 100,
+            detail: `Acoustic Loopback Verified (+${delta.toFixed(1)} dB return)`
+          };
+          renderDiagnosis();
           log(`Acoustic Loopback PASS: Input rose by +${delta.toFixed(1)} dB during 440Hz excitation.`);
         } else {
           log(`Acoustic Loopback NOTICE: Minimal return delta (+${delta.toFixed(1)} dB). Ensure speaker/pickup volume is turned up.`);
