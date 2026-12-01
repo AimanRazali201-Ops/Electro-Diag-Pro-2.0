@@ -84,14 +84,15 @@
       background-color: #1f2b42;
     }
 
-    button.primary {
+    /* Warna aktif hanya muncul selepas butang ditekan */
+    button.active-sync {
       background-color: #0284c7;
       border-color: #0369a1;
       color: #fff;
       font-weight: 600;
     }
 
-    button.primary:hover {
+    button.active-sync:hover {
       background-color: #0369a1;
     }
 
@@ -276,9 +277,7 @@
         <select id="audioSourceSelect" title="External Smart Guitar USB Audio Input Only">
           <option value="">No External Instrument Audio Detected</option>
         </select>
-        <button class="primary" id="btnScanSync">🎹 Scan &amp; Sync Instrument</button>
-        <button id="btnPairHID">⚡ Pair Smart Guitar (HID)</button>
-        <button id="btnSerialProbe">🔌 Hardware Probe (WebSerial)</button>
+        <button id="btnScanSync">🎹 Scan &amp; Sync Instrument</button>
       </div>
     </header>
 
@@ -448,6 +447,7 @@
     let analyser = null;
     let mediaStream = null;
     let hidPacketCount = 0;
+    let activeSerialPort = null;
 
     // =========================================================================
     // 3. UI & LOGGING HELPERS
@@ -685,33 +685,21 @@
     }
 
     // =========================================================================
-    // 6. OPTIONAL WEBHID INTERFACE (ONLY WHEN USER CLICKS PAIR HID BUTTON)
+    // 6. INTEGRATED WEBHID INTERFACE (AUTO-BIND IN UNIFIED SCAN)
     // =========================================================================
-    async function connectSmartGuitarHID(silentCheck = false) {
-      if (!('hid' in navigator)) {
-        if (!silentCheck) {
-          logMsg('WebHID API not supported on this browser (available on Desktop Chrome/Edge).', 'warn');
-        }
-        return;
-      }
+    async function connectSmartGuitarHID(silentCheck = true) {
+      if (!('hid' in navigator)) return;
 
       try {
-        let devices = [];
-        if (silentCheck) {
-          devices = await navigator.hid.getDevices();
-        } else {
+        let devices = await navigator.hid.getDevices();
+        if (devices.length === 0 && !silentCheck) {
           devices = await navigator.hid.requestDevice({
             filters: SMART_INSTRUMENT_FILTERS
           });
         }
 
         const validGuitars = devices.filter(isExternalSmartInstrumentHID);
-        if (validGuitars.length === 0) {
-          if (!silentCheck) {
-            logMsg('No separate WebHID control interface found (Note: ENYA NEXG II operates via USB Audio Class and does not need WebHID pairing).', 'warn');
-          }
-          return;
-        }
+        if (validGuitars.length === 0) return;
 
         const target = validGuitars[0];
         if (!target.opened) {
@@ -751,16 +739,21 @@
     }
 
     // =========================================================================
-    // 7. EXTERNAL HARDWARE PROBE (WebSerial for Voltage/Current/Ohms)
+    // 7. INTEGRATED HARDWARE PROBE (WebSerial Auto-Bind in Unified Scan)
     // =========================================================================
-    async function connectSerialProbe() {
-      if (!('serial' in navigator)) {
-        logMsg('WebSerial API not supported on this browser.', 'err');
-        return;
-      }
+    async function connectSerialProbe(silentCheck = true) {
+      if (!('serial' in navigator)) return;
       try {
-        const port = await navigator.serial.requestPort();
+        let ports = await navigator.serial.getPorts();
+        let port = ports[0];
+
+        if (!port && !silentCheck) {
+          port = await navigator.serial.requestPort();
+        }
+        if (!port || activeSerialPort === port) return;
+
         await port.open({ baudRate: 115200 });
+        activeSerialPort = port;
         logMsg('External Hardware Probe connected via WebSerial.', 'ok');
 
         const textDecoder = new TextDecoderStream();
@@ -790,22 +783,30 @@
           }
         }
       } catch (err) {
-        logMsg(`WebSerial Probe: ${err.message}`, 'warn');
+        if (!silentCheck) logMsg(`WebSerial Probe: ${err.message}`, 'warn');
       }
     }
 
     // =========================================================================
-    // 8. EVENT LISTENERS & CLEAN BOOT
+    // 8. UNIFIED SCAN & SYNC EVENT LISTENER
     // =========================================================================
-    document.getElementById('btnScanSync').addEventListener('click', async () => {
-      logMsg('Scanning for external Smart Instrument USB Audio DSP...');
+    const btnScanSync = document.getElementById('btnScanSync');
+
+    btnScanSync.addEventListener('click', async () => {
+      // Tukar warna butang kepada biru aktif hanya apabila ditekan
+      btnScanSync.classList.add('active-sync');
+
+      logMsg('Scanning & syncing Smart Instrument (USB Audio DSP + HID + Serial)...');
       await startInstrumentAudioDSP();
-      await connectSmartGuitarHID(true); // Silent background check only, no forced popup
+      await connectSmartGuitarHID(true);
+      connectSerialProbe(true);
     });
 
-    document.getElementById('btnPairHID').addEventListener('click', () => connectSmartGuitarHID(false));
-    document.getElementById('btnSerialProbe').addEventListener('click', () => connectSerialProbe());
-    document.getElementById('audioSourceSelect').addEventListener('change', () => startInstrumentAudioDSP());
+    document.getElementById('audioSourceSelect').addEventListener('change', () => {
+      btnScanSync.classList.add('active-sync');
+      startInstrumentAudioDSP();
+    });
+
     document.getElementById('btnClearLog').addEventListener('click', () => {
       document.getElementById('logOutput').innerHTML = '';
     });
@@ -827,7 +828,6 @@
     // Initial Clean State
     renderModules();
     getExternalInstrumentAudioDevices();
-    connectSmartGuitarHID(true);
     logMsg('System ready (Smart Instrument Mode). Click "Scan & Sync Instrument" to link ENYA NEXG II.');
   </script>
 </body>
