@@ -1,1 +1,1 @@
-# Electro-Diag-Pro-2.0
+# Inst-Diag-Pro-X
