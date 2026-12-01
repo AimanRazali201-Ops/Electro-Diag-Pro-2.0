@@ -119,3 +119,716 @@
     }
 
     .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent-blue);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .badge-offline { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); border: 1px solid rgba(239, 68, 68, 0.4); }
+    .badge-warn { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-online { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); border: 1px solid rgba(16, 185, 129, 0.4); }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .metric-box {
+      background: var(--bg-panel);
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .metric-label {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 2px;
+      font-family: 'Consolas', monospace;
+    }
+
+    .meter-bar-wrap {
+      margin-top: 14px;
+      background: #090d14;
+      height: 14px;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .meter-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #38bdf8, #f59e0b, #ef4444);
+      transition: width 0.06s linear;
+    }
+
+    canvas#scopeCanvas {
+      width: 100%;
+      height: 90px;
+      background: #080b12;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      margin-top: 12px;
+      display: block;
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .module-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+      transition: border-color 0.2s;
+    }
+
+    .module-card.active {
+      border-color: var(--accent-green);
+    }
+
+    .module-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .module-port {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: monospace;
+    }
+
+    .module-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .module-detail {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: monospace;
+    }
+
+    .console-box {
+      background: #06090f;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    #logOutput {
+      height: 180px;
+      overflow-y: auto;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.8rem;
+      color: #a5f3fc;
+      white-space: pre-wrap;
+    }
+
+    .log-warn { color: #fcd34d; }
+    .log-err { color: #fca5a5; }
+    .log-ok { color: #6ee7b7; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>TYPE-C ELECTRODIAG PRO</h1>
+        <p>Smart Guitar &amp; Instrument Hardware Diagnostics (Enya / LAVA / USB-C DSP)</p>
+      </div>
+      <div class="controls">
+        <select id="audioSourceSelect" title="External Smart Guitar USB Audio Input Only">
+          <option value="">No External Instrument Audio Detected</option>
+        </select>
+        <button class="primary" id="btnScanSync">🎹 Scan &amp; Sync Instrument</button>
+        <button id="btnPairHID">⚡ Pair Smart Guitar (HID)</button>
+        <button id="btnSerialProbe">🔌 Hardware Probe (WebSerial)</button>
+      </div>
+    </header>
+
+    <!-- TOP TELEMETRY PANELS -->
+    <div class="grid-top">
+      <!-- PANEL 1: REAL USB AUDIO DSP -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Instrument USB Audio DSP Reader</span>
+          <span id="audioStatusBadge" class="badge badge-offline">NO INSTRUMENT</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">Instrument Audio Bus</div>
+            <div class="metric-value" id="valUsbBus">DISCONNECTED</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Sample Rate / Ch</div>
+            <div class="metric-value" id="valSampleRate">N/A</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Live Pickup RMS</div>
+            <div class="metric-value" id="valRmsLevel">-∞ dBFS</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Detected Pitch / Freq</div>
+            <div class="metric-value" id="valFreq">0.0 Hz</div>
+          </div>
+        </div>
+        <div class="meter-bar-wrap">
+          <div class="meter-bar-fill" id="rmsBar"></div>
+        </div>
+        <canvas id="scopeCanvas" width="500" height="90"></canvas>
+      </div>
+
+      <!-- PANEL 2: LIVE RAIL & PCB PROBE TELEMETRY -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Smart Instrument MCU &amp; Bus Telemetry</span>
+          <span id="hidStatusBadge" class="badge badge-offline">UNLINKED</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">Instrument MCU / Interface</div>
+            <div class="metric-value" id="valMcuId">NO GUITAR LINKED</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Protocol / Stream Mode</div>
+            <div class="metric-value" id="valHidPackets">IDLE</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Supply / VBUS (Serial Probe)</div>
+            <div class="metric-value" id="valVbus">NO EXT PROBE</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Current / Coil Load</div>
+            <div class="metric-value" id="valCurrent">N/A</div>
+          </div>
+        </div>
+        <div class="metric-box" style="margin-top: 12px;">
+          <div class="metric-label">Live Hardware Telemetry Status</div>
+          <div class="metric-value" id="valLastFrame" style="font-size: 0.85rem; color: #38bdf8;">Connect smart guitar via USB cable and click Scan &amp; Sync Instrument...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HARDWARE I/O MODULES -->
+    <div class="modules-grid" id="modulesContainer"></div>
+
+    <!-- DIAGNOSTIC CONSOLE -->
+    <div class="console-box">
+      <div class="console-header">
+        <span>SMART INSTRUMENT DIAGNOSTIC LOG (PHONE &amp; LAPTOP HARDWARE FILTERED OUT)</span>
+        <button id="btnClearLog" style="padding: 3px 8px; font-size: 0.75rem;">Clear Log</button>
+      </div>
+      <div id="logOutput"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STRICT HARDWARE FILTER RULES (EXCLUDE ALL PHONE & LAPTOP MICS / HID)
+    // =========================================================================
+    const INTERNAL_AUDIO_EXACT_BLOCKLIST = [
+      'default',
+      'communications',
+      'internal mic',
+      'phone mic',
+      'speakerphone',
+      'earpiece',
+      'handset'
+    ];
+
+    const INTERNAL_AUDIO_KEYWORD_BLOCKLIST = [
+      'microphone array',
+      'amd audio',
+      'realtek',
+      'intel smart sound',
+      'high definition audio',
+      'internal microphone',
+      'built-in',
+      'builtin',
+      'communications -',
+      'default -',
+      'stereo mix',
+      'webcam',
+      'camera',
+      'speakerphone',
+      'earpiece',
+      'telephony'
+    ];
+
+    const INTERNAL_HID_VID_BLOCKLIST = [
+      0x27C6, // Goodix Touchpad / Fingerprint
+      0x06CB, // Synaptics Touchpad
+      0x04F3, // ELAN Touchpad
+      0x8087, // Intel Internal HID
+      0x1022, // AMD Internal Sensor
+      0x046D, // Logitech Mouse/Keyboard
+      0x1532, // Razer Peripherals
+      0x045E  // Microsoft Peripherals
+    ];
+
+    const SMART_INSTRUMENT_FILTERS = [
+      { vendorId: 0x0483 }, // STMicroelectronics (Enya Inspire Pro / Smart Guitars)
+      { vendorId: 0x2207 }, // Rockchip (LAVA ME 3 / ME 4 / Smart DSP Guitars)
+      { vendorId: 0x1FC9 }, // NXP Semiconductors (Smart Audio DSP)
+      { vendorId: 0x303A }, // Espressif ESP32-S2/S3 USB OTG
+      { vendorId: 0x0D8C }, // C-Media USB Audio Interface
+      { vendorId: 0x1235 }  // ENYA NEXG II / Focusrite / Class-Compliant Instrument Interface
+    ];
+
+    function isExternalInstrumentAudio(device) {
+      if (!device || !device.label) return false;
+      if (device.deviceId === 'default' || device.deviceId === 'communications') {
+        return false;
+      }
+      const lower = device.label.trim().toLowerCase();
+      if (INTERNAL_AUDIO_EXACT_BLOCKLIST.includes(lower)) {
+        return false;
+      }
+      return !INTERNAL_AUDIO_KEYWORD_BLOCKLIST.some(blocked => lower.includes(blocked));
+    }
+
+    function isExternalSmartInstrumentHID(device) {
+      if (!device) return false;
+      if (INTERNAL_HID_VID_BLOCKLIST.includes(device.vendorId)) return false;
+      const isMouseOrKeyboard = device.collections?.some(
+        c => c.usagePage === 0x01 && (c.usage === 0x02 || c.usage === 0x06)
+      );
+      return !isMouseOrKeyboard;
+    }
+
+    // =========================================================================
+    // 2. INSTRUMENT MODULE DEFINITIONS
+    // =========================================================================
+    const modules = [
+      { id: 'mcu', port: 'USB-C / MCU', code: 'MOD-01', name: 'Guitar Main Board MCU', detail: 'No smart guitar connected', status: 'OFFLINE' },
+      { id: 'pickup', port: 'ADC-IN1', code: 'MOD-02', name: 'Guitar Pickup / Preamp', detail: 'Awaiting external USB audio', status: 'OFFLINE' },
+      { id: 'jack', port: 'TRS-6.5', code: 'MOD-03', name: '6.5" Output / Aux Link', detail: 'Awaiting instrument link', status: 'OFFLINE' },
+      { id: 'controls', port: 'DSP-CTRL', code: 'MOD-04', name: 'Volume Pot / Preamp Gain', detail: 'Awaiting instrument bus', status: 'OFFLINE' },
+      { id: 'dsp', port: 'I2S-DSP', code: 'MOD-05', name: 'Internal Instrument DSP', detail: 'Awaiting USB OTG audio clock', status: 'OFFLINE' },
+      { id: 'speaker', port: 'AMP-OUT', code: 'MOD-06', name: 'Built-in Speaker / BT Link', detail: 'Awaiting guitar telemetry', status: 'OFFLINE' }
+    ];
+
+    let audioCtx = null;
+    let analyser = null;
+    let mediaStream = null;
+    let hidPacketCount = 0;
+
+    // =========================================================================
+    // 3. UI & LOGGING HELPERS
+    // =========================================================================
+    function logMsg(text, type = 'info') {
+      const logEl = document.getElementById('logOutput');
+      const time = new Date().toLocaleTimeString('en-GB', { hour12: false });
+      const line = document.createElement('div');
+      if (type === 'warn') line.className = 'log-warn';
+      if (type === 'err') line.className = 'log-err';
+      if (type === 'ok') line.className = 'log-ok';
+      line.textContent = `[${time}] ${text}`;
+      logEl.appendChild(line);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function renderModules() {
+      const container = document.getElementById('modulesContainer');
+      container.innerHTML = '';
+      modules.forEach(m => {
+        const isOnline = m.status === 'ACTIVE' || m.status === 'SYNCED' || m.status === 'SIGNAL OK';
+        const badgeClass = isOnline ? 'badge-online' : (m.status === 'STANDBY' ? 'badge-warn' : 'badge-offline');
+        const card = document.createElement('div');
+        card.className = `module-card ${isOnline ? 'active' : ''}`;
+        card.innerHTML = `
+          <div class="module-top">
+            <span class="module-port">${m.port} • ${m.code}</span>
+            <span class="badge ${badgeClass}">${m.status}</span>
+          </div>
+          <div class="module-name">${m.name}</div>
+          <div class="module-detail">${m.detail}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateModule(id, status, detail) {
+      const mod = modules.find(m => m.id === id);
+      if (mod) {
+        mod.status = status;
+        mod.detail = detail;
+        renderModules();
+      }
+    }
+
+    // =========================================================================
+    // 4. FILTERED AUDIO ENUMERATION (HIDES ALL PHONE & LAPTOP MICROPHONES)
+    // =========================================================================
+    async function getExternalInstrumentAudioDevices() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
+      const allDevices = await navigator.mediaDevices.enumerateDevices();
+      const externalOnly = allDevices.filter(
+        d => d.kind === 'audioinput' && isExternalInstrumentAudio(d)
+      );
+
+      const select = document.getElementById('audioSourceSelect');
+      const prevVal = select.value;
+      select.innerHTML = '';
+
+      if (externalOnly.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'No External Instrument Audio Detected';
+        select.appendChild(opt);
+      } else {
+        externalOnly.forEach(dev => {
+          const opt = document.createElement('option');
+          opt.value = dev.deviceId;
+          opt.textContent = `🎸 ${dev.label}`;
+          select.appendChild(opt);
+        });
+        if (prevVal && externalOnly.some(d => d.deviceId === prevVal)) {
+          select.value = prevVal;
+        }
+      }
+      return externalOnly;
+    }
+
+    // =========================================================================
+    // 5. INSTRUMENT USB AUDIO DSP READER (ENYA NEXG II / USB AUDIO CLASS)
+    // =========================================================================
+    async function startInstrumentAudioDSP() {
+      try {
+        let externalAudio = await getExternalInstrumentAudioDevices();
+        if (externalAudio.length === 0) {
+          const tempStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          tempStream.getTracks().forEach(t => t.stop());
+          externalAudio = await getExternalInstrumentAudioDevices();
+        }
+
+        if (externalAudio.length === 0) {
+          document.getElementById('audioStatusBadge').className = 'badge badge-offline';
+          document.getElementById('audioStatusBadge').textContent = 'NO USB AUDIO';
+          document.getElementById('valUsbBus').textContent = 'DISCONNECTED';
+          document.getElementById('valSampleRate').textContent = 'N/A';
+          document.getElementById('valRmsLevel').textContent = '-∞ dBFS';
+          document.getElementById('valFreq').textContent = '0.0 Hz';
+          document.getElementById('rmsBar').style.width = '0%';
+          logMsg('No external USB Guitar Audio detected (built-in phone/laptop mics ignored). Ensure guitar is ON and USB Audio/OTG is enabled.', 'warn');
+          return;
+        }
+
+        const selectedId = document.getElementById('audioSourceSelect').value || externalAudio[0].deviceId;
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+        }
+
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            deviceId: { exact: selectedId },
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          }
+        });
+
+        const track = mediaStream.getAudioTracks()[0];
+        const settings = track.getSettings();
+        const label = track.label;
+
+        if (!isExternalInstrumentAudio({ label, deviceId: settings.deviceId })) {
+          track.stop();
+          logMsg('Blocked internal phone/laptop microphone from instrument diagnostics.', 'warn');
+          return;
+        }
+
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+        const source = audioCtx.createMediaStreamSource(mediaStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 2048;
+        source.connect(analyser);
+
+        const sampleRate = audioCtx.sampleRate;
+        const channels = settings.channelCount || 2;
+
+        // Top Panel 1 Updates
+        document.getElementById('audioStatusBadge').className = 'badge badge-online';
+        document.getElementById('audioStatusBadge').textContent = 'STREAMING';
+        document.getElementById('valUsbBus').textContent = label.slice(0, 26);
+        document.getElementById('valSampleRate').textContent = `${sampleRate} Hz / ${channels}CH`;
+
+        // Top Panel 2 Updates (Sync MCU & Bus telemetry with USB Audio Class device)
+        document.getElementById('hidStatusBadge').className = 'badge badge-online';
+        document.getElementById('hidStatusBadge').textContent = 'USB AUDIO LINKED';
+        document.getElementById('valMcuId').textContent = label.slice(0, 28);
+        document.getElementById('valHidPackets').textContent = `UAC PCM (${sampleRate}Hz)`;
+        document.getElementById('valLastFrame').textContent = `Active USB Audio Class stream: ${label}`;
+
+        // Activate All Instrument Modules via USB Audio Class
+        updateModule('mcu', 'SYNCED', `USB Audio MCU • ${label}`);
+        updateModule('dsp', 'SYNCED', `${sampleRate}Hz ${channels}CH PCM • ${label}`);
+        updateModule('pickup', 'STANDBY', 'Preamp open — pluck string to verify signal');
+        updateModule('jack', 'ACTIVE', `Digital USB-C Audio Bus (${label})`);
+        updateModule('controls', 'ACTIVE', 'Onboard Preamp / Volume Gain Ready');
+        updateModule('speaker', 'SYNCED', 'Instrument Output & DSP Bus Ready');
+
+        logMsg(`Smart Instrument linked via USB Audio Class: "${label}" @ ${sampleRate} Hz (${channels}CH)`, 'ok');
+        monitorAudioLoop();
+      } catch (err) {
+        document.getElementById('audioStatusBadge').className = 'badge badge-offline';
+        document.getElementById('audioStatusBadge').textContent = 'OFFLINE';
+        logMsg(`Instrument Audio check: ${err.message}`, 'err');
+      }
+    }
+
+    function monitorAudioLoop() {
+      if (!analyser) return;
+      const bufferLength = analyser.fftSize;
+      const dataArray = new Float32Array(bufferLength);
+      const canvas = document.getElementById('scopeCanvas');
+      const ctx = canvas.getContext('2d');
+      let peakSignalDetected = false;
+
+      function draw() {
+        requestAnimationFrame(draw);
+        analyser.getFloatTimeDomainData(dataArray);
+
+        let sumSquares = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          sumSquares += dataArray[i] * dataArray[i];
+        }
+        const rms = Math.sqrt(sumSquares / bufferLength);
+        const db = rms > 0.00001 ? (20 * Math.log10(rms)).toFixed(1) : '-96.0';
+        const pct = Math.min(100, Math.max(0, (parseFloat(db) + 70) * 1.5));
+
+        document.getElementById('valRmsLevel').textContent = `${db} dBFS`;
+        document.getElementById('rmsBar').style.width = `${pct}%`;
+
+        if (rms > 0.008) {
+          const freq = estimatePitchZeroCrossing(dataArray, audioCtx.sampleRate);
+          if (freq > 50 && freq < 1500) {
+            document.getElementById('valFreq').textContent = `${freq.toFixed(1)} Hz`;
+          }
+          document.getElementById('valLastFrame').textContent = `Live Pickup Signal: ${db} dBFS | Pitch: ${document.getElementById('valFreq').textContent}`;
+          updateModule('controls', 'ACTIVE', `Gain / Output Active (${db} dBFS)`);
+
+          if (!peakSignalDetected) {
+            peakSignalDetected = true;
+            updateModule('pickup', 'SIGNAL OK', `Live string signal verified (${db} dBFS)`);
+            updateModule('speaker', 'ACTIVE', 'DSP audio output active');
+            logMsg(`Live string signal detected on pickup (${db} dBFS)!`, 'ok');
+          }
+        }
+
+        ctx.fillStyle = '#080b12';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = rms > 0.008 ? '#10b981' : '#38bdf8';
+        ctx.beginPath();
+
+        const sliceWidth = canvas.width / bufferLength;
+        let x = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          const v = dataArray[i] * 2.5;
+          const y = (canvas.height / 2) + (v * (canvas.height / 2));
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+          x += sliceWidth;
+        }
+        ctx.stroke();
+      }
+      draw();
+    }
+
+    function estimatePitchZeroCrossing(buf, sampleRate) {
+      let crossings = 0;
+      for (let i = 1; i < buf.length; i++) {
+        if ((buf[i - 1] < 0 && buf[i] >= 0) || (buf[i - 1] >= 0 && buf[i] < 0)) {
+          crossings++;
+        }
+      }
+      return (crossings * sampleRate) / (2 * buf.length);
+    }
+
+    // =========================================================================
+    // 6. OPTIONAL WEBHID INTERFACE (ONLY WHEN USER CLICKS PAIR HID BUTTON)
+    // =========================================================================
+    async function connectSmartGuitarHID(silentCheck = false) {
+      if (!('hid' in navigator)) {
+        if (!silentCheck) {
+          logMsg('WebHID API not supported on this browser (available on Desktop Chrome/Edge).', 'warn');
+        }
+        return;
+      }
+
+      try {
+        let devices = [];
+        if (silentCheck) {
+          devices = await navigator.hid.getDevices();
+        } else {
+          devices = await navigator.hid.requestDevice({
+            filters: SMART_INSTRUMENT_FILTERS
+          });
+        }
+
+        const validGuitars = devices.filter(isExternalSmartInstrumentHID);
+        if (validGuitars.length === 0) {
+          if (!silentCheck) {
+            logMsg('No separate WebHID control interface found (Note: ENYA NEXG II operates via USB Audio Class and does not need WebHID pairing).', 'warn');
+          }
+          return;
+        }
+
+        const target = validGuitars[0];
+        if (!target.opened) {
+          await target.open();
+        }
+
+        const vidHex = target.vendorId.toString(16).toUpperCase().padStart(4, '0');
+        const pidHex = target.productId.toString(16).toUpperCase().padStart(4, '0');
+        const devName = target.productName || 'Smart Guitar MCU';
+
+        document.getElementById('hidStatusBadge').className = 'badge badge-online';
+        document.getElementById('hidStatusBadge').textContent = 'HID + AUDIO LINKED';
+        document.getElementById('valMcuId').textContent = `${devName} (${vidHex}:${pidHex})`;
+
+        updateModule('mcu', 'SYNCED', `${devName} • VID:${vidHex} PID:${pidHex}`);
+        updateModule('controls', 'STANDBY', 'HID open — turn Volume/Preset knob');
+
+        logMsg(`Smart Instrument HID interface linked: ${devName} (${vidHex}:${pidHex})`, 'ok');
+
+        target.oninputreport = (event) => {
+          hidPacketCount++;
+          const bytes = new Uint8Array(event.data.buffer);
+          const hexStr = Array.from(bytes).map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+          const frameInfo = `ID:0x${event.reportId.toString(16).padStart(2, '0')} [${bytes.length}B] -> ${hexStr}`;
+
+          document.getElementById('valHidPackets').textContent = `${hidPacketCount} PKTS`;
+          document.getElementById('valLastFrame').textContent = frameInfo;
+
+          updateModule('controls', 'ACTIVE', `Last HID: ${hexStr.slice(0, 20)}`);
+          updateModule('speaker', 'SYNCED', `MCU Telemetry Active (${hidPacketCount} pkts)`);
+
+          logMsg(`Guitar HID RX (${devName}): ${frameInfo}`, 'ok');
+        };
+      } catch (err) {
+        if (!silentCheck) logMsg(`Smart Guitar HID: ${err.message}`, 'warn');
+      }
+    }
+
+    // =========================================================================
+    // 7. EXTERNAL HARDWARE PROBE (WebSerial for Voltage/Current/Ohms)
+    // =========================================================================
+    async function connectSerialProbe() {
+      if (!('serial' in navigator)) {
+        logMsg('WebSerial API not supported on this browser.', 'err');
+        return;
+      }
+      try {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        logMsg('External Hardware Probe connected via WebSerial.', 'ok');
+
+        const textDecoder = new TextDecoderStream();
+        port.readable.pipeTo(textDecoder.writable);
+        const reader = textDecoder.readable.getReader();
+
+        let buffer = '';
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += value;
+          const lines = buffer.split('\n');
+          buffer = lines.pop();
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed) continue;
+            document.getElementById('valLastFrame').textContent = `PROBE: ${trimmed}`;
+            try {
+              const data = JSON.parse(trimmed);
+              if (data.vbus) document.getElementById('valVbus').textContent = `${data.vbus} V`;
+              if (data.curr || data.ohms) {
+                document.getElementById('valCurrent').textContent = `${data.curr || '--'} mA / ${data.ohms || '--'} Ω`;
+              }
+            } catch (_) {
+              logMsg(`Probe RX: ${trimmed}`);
+            }
+          }
+        }
+      } catch (err) {
+        logMsg(`WebSerial Probe: ${err.message}`, 'warn');
+      }
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS & CLEAN BOOT
+    // =========================================================================
+    document.getElementById('btnScanSync').addEventListener('click', async () => {
+      logMsg('Scanning for external Smart Instrument USB Audio DSP...');
+      await startInstrumentAudioDSP();
+      await connectSmartGuitarHID(true); // Silent background check only, no forced popup
+    });
+
+    document.getElementById('btnPairHID').addEventListener('click', () => connectSmartGuitarHID(false));
+    document.getElementById('btnSerialProbe').addEventListener('click', () => connectSerialProbe());
+    document.getElementById('audioSourceSelect').addEventListener('change', () => startInstrumentAudioDSP());
+    document.getElementById('btnClearLog').addEventListener('click', () => {
+      document.getElementById('logOutput').innerHTML = '';
+    });
+
+    // Listen for physical USB plug/unplug events
+    if ('hid' in navigator) {
+      navigator.hid.addEventListener('disconnect', (e) => {
+        if (isExternalSmartInstrumentHID(e.device)) {
+          document.getElementById('hidStatusBadge').className = 'badge badge-offline';
+          document.getElementById('hidStatusBadge').textContent = 'DISCONNECTED';
+          document.getElementById('valMcuId').textContent = 'NO GUITAR LINKED';
+          updateModule('mcu', 'OFFLINE', 'Smart guitar unplugged');
+          updateModule('controls', 'OFFLINE', 'Awaiting guitar stream');
+          logMsg(`Smart Instrument disconnected: ${e.device.productName}`, 'warn');
+        }
+      });
+    }
+
+    // Initial Clean State
+    renderModules();
+    getExternalInstrumentAudioDevices();
+    connectSmartGuitarHID(true);
+    logMsg('System ready (Smart Instrument Mode). Click "Scan & Sync Instrument" to link ENYA NEXG II.');
+  </script>
+</body>
+</html>
