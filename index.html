@@ -76,7 +76,7 @@
       border-radius: 6px;
       font-size: 0.88rem;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.15s ease;
     }
 
     button:hover:not(:disabled) {
@@ -84,21 +84,17 @@
       background-color: #1f2b42;
     }
 
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    /* Warna aktif hanya muncul selepas butang ditekan */
-    button.active-sync {
+    /* Bertukar biru HANYA ketika sedang ditekan, kembali warna asal selepas dilepaskan */
+    #btnScanSync:active:not(:disabled) {
       background-color: #0284c7;
       border-color: #0369a1;
       color: #fff;
       font-weight: 600;
     }
 
-    button.active-sync:hover:not(:disabled) {
-      background-color: #0369a1;
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     /* Gaya butang Stop Scan & Sync */
@@ -904,7 +900,6 @@
       }
 
       // 4. Reset UI Badges, Metrics & Modules to Safe Offline State
-      btnScanSync.classList.remove('active-sync');
       btnStopSync.disabled = true;
 
       document.getElementById('audioStatusBadge').className = 'badge badge-offline';
@@ -1003,7 +998,6 @@
     const btnStopSync = document.getElementById('btnStopSync');
 
     btnScanSync.addEventListener('click', async () => {
-      btnScanSync.classList.add('active-sync');
       btnStopSync.disabled = false;
 
       sessionStartTime = new Date().toLocaleString('en-GB', { hour12: false });
@@ -1022,7 +1016,6 @@
     });
 
     document.getElementById('audioSourceSelect').addEventListener('change', () => {
-      btnScanSync.classList.add('active-sync');
       btnStopSync.disabled = false;
       if (!sessionStartTime) {
         sessionStartTime = new Date().toLocaleString('en-GB', { hour12: false });
