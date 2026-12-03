@@ -31,6 +31,33 @@
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.btn-stop { background-color: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; font-weight: 600; }
     button.btn-stop:hover:not(:disabled) { background-color: #dc2626; border-color: #b91c1c; color: #fff; }
+
+    /* Kotak Paparan Auto-Detect PCB (Bukan Dropdown Manual) */
+    .pcb-auto-box {
+      background-color: var(--bg-panel);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-family: 'Consolas', monospace;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 280px;
+      user-select: none;
+    }
+    .pcb-auto-box.detected {
+      border-color: var(--accent-green);
+      color: #6ee7b7;
+      background-color: rgba(16, 185, 129, 0.1);
+      font-weight: 600;
+    }
+    .pcb-auto-box.scanning {
+      border-color: var(--accent-amber);
+      color: #fcd34d;
+    }
+
     .grid-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-bottom: 20px; }
     .card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px; }
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); }
@@ -78,13 +105,11 @@
         <p>Smart Guitar &amp; Instrument Hardware Diagnostics (Enya / LAVA / USB-C DSP)</p>
       </div>
       <div class="controls">
-        <select id="pcbBoardSelect" title="Auto-detected PCB Board &amp; Code after Scan &amp; Sync">
-          <option value="">No PCB Board Detected (Click Scan &amp; Sync)</option>
-          <option value="ENYA-DSP-MAIN-V2">PCB: Enya Smart Guitar Mainboard [Code: ENYA-DSP-MAIN-V2]</option>
-          <option value="LAVA-RK-DSP-V4">PCB: LAVA Smart DSP Mainboard [Code: LAVA-RK-DSP-V4]</option>
-          <option value="TEMPLATE_SMART_GUITAR_DSP">PCB: Smart Guitar / USB Audio DSP [Code: SG-DSP-01]</option>
-          <option value="2015-V-9">PCB: Bluetooth Karaoke &amp; Inst Speaker [Code: 2015-V-9]</option>
-        </select>
+        <!-- Kotak Paparan Automatik PCB & Code (Tiada Dropdown Manual) -->
+        <div id="pcbAutoDisplay" class="pcb-auto-box" title="Auto-detected PCB Name &amp; Code after connecting cable and pressing Scan &amp; Sync">
+          <span>🔌</span>
+          <span id="pcbAutoText">PCB: STANDBY (Awaiting Scan &amp; Sync)</span>
+        </div>
         <select id="audioSourceSelect" title="External Smart Guitar USB Audio Input Only">
           <option value="">No External Instrument Audio Detected</option>
         </select>
@@ -162,10 +187,10 @@
     <!-- PCB COMPONENT & TEST POINT INSPECTOR -->
     <div class="pcb-inspector">
       <div class="card-header">
-        <span class="card-title" id="pcbInspectorTitle">PCB Component &amp; Test Point Map (Awaiting Scan &amp; Sync)</span>
+        <span class="card-title" id="pcbInspectorTitle">PCB Component &amp; Test Point Map (STANDBY)</span>
         <span class="badge badge-offline" id="pcbCountBadge">STANDBY</span>
       </div>
-      <div class="pcb-flow" id="pcbSignalFlow">SIGNAL FLOW: Connect instrument and press "Scan &amp; Sync Instrument" to auto-detect PCB &amp; load circuit diagnostics...</div>
+      <div class="pcb-flow" id="pcbSignalFlow">SIGNAL FLOW: Standby mode — connect USB cable and press "Scan &amp; Sync Instrument" to auto-detect PCB model &amp; code...</div>
       <div class="pcb-comp-grid" id="pcbComponentGrid"></div>
     </div>
 
@@ -335,12 +360,4 @@
           category: "3_PMIC_and_Battery_Management",
           type: "DC-DC Step-Up (Boost) Converter",
           operating_voltage: "In 2V-24V -> Out hingga 28V",
-          common_faults: ["Gagal naikkan voltan ke 12V/24V untuk Amp"],
-          diagnostic_checks: ["Ukur Pin 3 FB (mesti 0.6V) & periksa diod SS34"]
-        },
-        "DW01A": {
-          category: "3_PMIC_and_Battery_Management",
-          type: "1-Cell Li-Ion Battery Protection IC (+ 8205A)",
-          operating_voltage: "2.4V - 4.5V",
-          common_faults: ["Bateri ada 3.8V tapi tiada output (kunci perlindungan)"],
-          diagnostic_chec
+          common_faults: ["Gagal naikkan volt
