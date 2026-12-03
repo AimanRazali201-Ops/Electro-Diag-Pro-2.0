@@ -78,9 +78,12 @@
         <p>Smart Guitar &amp; Instrument Hardware Diagnostics (Enya / LAVA / USB-C DSP)</p>
       </div>
       <div class="controls">
-        <select id="pcbBoardSelect" title="Select Target PCB Board Mapping">
-          <option value="TEMPLATE_SMART_GUITAR_DSP">PCB: Smart Guitar / DSP Template</option>
-          <option value="2015-V-9">PCB: 2015-V-9 (Karaoke &amp; Inst Speaker)</option>
+        <select id="pcbBoardSelect" title="Auto-detected PCB Board &amp; Code after Scan &amp; Sync">
+          <option value="">No PCB Board Detected (Click Scan &amp; Sync)</option>
+          <option value="ENYA-DSP-MAIN-V2">PCB: Enya Smart Guitar Mainboard [Code: ENYA-DSP-MAIN-V2]</option>
+          <option value="LAVA-RK-DSP-V4">PCB: LAVA Smart DSP Mainboard [Code: LAVA-RK-DSP-V4]</option>
+          <option value="TEMPLATE_SMART_GUITAR_DSP">PCB: Smart Guitar / USB Audio DSP [Code: SG-DSP-01]</option>
+          <option value="2015-V-9">PCB: Bluetooth Karaoke &amp; Inst Speaker [Code: 2015-V-9]</option>
         </select>
         <select id="audioSourceSelect" title="External Smart Guitar USB Audio Input Only">
           <option value="">No External Instrument Audio Detected</option>
@@ -159,10 +162,10 @@
     <!-- PCB COMPONENT & TEST POINT INSPECTOR -->
     <div class="pcb-inspector">
       <div class="card-header">
-        <span class="card-title" id="pcbInspectorTitle">PCB Component &amp; Test Point Map</span>
-        <span class="badge badge-online" id="pcbCountBadge">LOADED</span>
+        <span class="card-title" id="pcbInspectorTitle">PCB Component &amp; Test Point Map (Awaiting Scan &amp; Sync)</span>
+        <span class="badge badge-offline" id="pcbCountBadge">STANDBY</span>
       </div>
-      <div class="pcb-flow" id="pcbSignalFlow"></div>
+      <div class="pcb-flow" id="pcbSignalFlow">SIGNAL FLOW: Connect instrument and press "Scan &amp; Sync Instrument" to auto-detect PCB &amp; load circuit diagnostics...</div>
       <div class="pcb-comp-grid" id="pcbComponentGrid"></div>
     </div>
 
@@ -265,6 +268,13 @@
           common_faults: ["Skrin hang / putih", "Tiada komunikasi I2S ke Codec"],
           diagnostic_checks: ["Ukur semua pin VDD/VDDA (3.3V) & VCAP (1.2V)", "Semak pin NRST (3.3V)"]
         },
+        "RK3308_DSP": {
+          category: "1_DSP_and_Main_SoC",
+          type: "Quad-Core ARM Cortex-A35 Audio SoC (LAVA Smart Guitar)",
+          operating_voltage: "3.3V (VCCIO), 1.0V (VDD_CORE)",
+          common_faults: ["Sistem OS HILAVA hang", "USB OTG Audio gagal dikesan"],
+          diagnostic_checks: ["Ukur PMIC RK805 output 3.3V & 1.8V", "Semak kristal 24MHz"]
+        },
         "ACM8623": {
           category: "2_Audio_Power_Amplifiers",
           type: "Class-D Digital Input (I2S) Stereo Amplifier",
@@ -333,20 +343,4 @@
           type: "1-Cell Li-Ion Battery Protection IC (+ 8205A)",
           operating_voltage: "2.4V - 4.5V",
           common_faults: ["Bateri ada 3.8V tapi tiada output (kunci perlindungan)"],
-          diagnostic_checks: ["Ukur pin OD & OC (mesti tinggi) & MOSFET FS8205A"]
-        },
-        "ES8388": {
-          category: "4_Audio_Codecs_and_OpAmps",
-          type: "Low Power Stereo Audio CODEC (24-bit ADC + DAC)",
-          operating_voltage: "3.3V (AVDD, DVDD)",
-          common_faults: ["Input gitar/mic tidak dikesan DSP", "Bunyi digital pecah / berdesis"],
-          diagnostic_checks: ["Ukur AVDD & DVDD (3.3V)", "Semak MCLK & pin VREF (~1.65V)"]
-        },
-        "TL072": {
-          category: "4_Audio_Codecs_and_OpAmps",
-          type: "Low-Noise JFET Dual Op-Amp (Guitar Preamp / Buffer)",
-          operating_voltage: "±4V hingga ±18V (atau +9V / Vref 4.5V)",
-          common_faults: ["Isyarat gitar terlalu perlahan / terputus", "Bunyi clipping awal"],
-          diagnostic_checks: ["Ukur Pin 8 (VCC+) & Pin 4 (GND)", "Pastikan Vref 4.5V hadir pada input (+)"]
-        },
-        "NE5532"
+          diagnostic_chec
