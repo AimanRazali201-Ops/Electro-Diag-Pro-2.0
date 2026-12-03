@@ -1,687 +1,561 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b0f17">
-<title>Inst-Diag Pro V2.0 — Smart Instrument Diagnostics</title>
+<title>Inst-Diag Pro V2.1 — Smart Instrument Diagnostics</title>
 
 <style>
 :root {
-  --bg: #0b0f17;
-  --card: #121826;
-  --panel: #192234;
-  --border: #29364d;
-  --text: #e5edf8;
-  --muted: #94a3b8;
-  --blue: #38bdf8;
-  --green: #10b981;
-  --amber: #f59e0b;
-  --red: #ef4444;
+  --bg:#0b0f17;
+  --card:#121826;
+  --panel:#192234;
+  --border:#29364d;
+  --text:#e5edf8;
+  --muted:#94a3b8;
+  --blue:#38bdf8;
+  --green:#10b981;
+  --amber:#f59e0b;
+  --red:#ef4444;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing:border-box; }
 
 body {
-  margin: 0;
-  padding: 20px;
-  background: var(--bg);
-  color: var(--text);
-  font: 14px/1.5 "Segoe UI", Roboto, Arial, sans-serif;
+  margin:0;
+  padding:20px;
+  background:var(--bg);
+  color:var(--text);
+  font:14px/1.5 "Segoe UI",Roboto,Arial,sans-serif;
 }
 
-.container {
-  max-width: 1450px;
-  margin: auto;
-}
+.container { max-width:1450px; margin:auto; }
 
 header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 18px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 20px;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:18px;
+  padding-bottom:18px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:20px;
 }
 
 h1 {
-  margin: 0;
-  color: #fff;
-  font-size: 1.55rem;
-  letter-spacing: .5px;
+  margin:0;
+  color:#fff;
+  font-size:1.55rem;
 }
 
-.subtitle {
-  color: var(--muted);
-  font-size: .86rem;
+.subtitle { color:var(--muted); font-size:.86rem; }
+
+.controls,.row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  align-items:center;
 }
 
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  align-items: center;
+button,select,input {
+  background:var(--panel);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:10px 13px;
+  font:inherit;
+  max-width:100%;
 }
 
-button, select {
-  background: var(--panel);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 10px 13px;
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
+button { cursor:pointer; }
 button:hover:not(:disabled) {
-  border-color: var(--blue);
-  background: #21304a;
+  border-color:var(--blue);
+  background:#21304a;
 }
-
-button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-button.primary {
-  background: #075985;
-  border-color: #0284c7;
-}
-
-button.danger {
-  background: #451a1a;
-  border-color: #7f1d1d;
-  color: #fecaca;
-}
-
-button.secondary {
-  background: #172033;
-}
+button:disabled { opacity:.45; cursor:not-allowed; }
+button.primary { background:#075985; border-color:#0284c7; }
+button.danger { background:#451a1a; border-color:#7f1d1d; }
+button.secondary { background:#172033; }
 
 .status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 9px 12px;
-  color: var(--muted);
-  font-family: Consolas, monospace;
+  display:inline-flex;
+  align-items:center;
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:9px 12px;
+  color:var(--muted);
+  font-family:Consolas,monospace;
 }
-
-.status-pill.ok {
-  border-color: #047857;
-  color: #6ee7b7;
-  background: #064e3b33;
-}
-
-.status-pill.warn {
-  border-color: #92400e;
-  color: #fcd34d;
-  background: #78350f33;
-}
+.status-pill.ok { color:#6ee7b7; border-color:#047857; }
+.status-pill.warn { color:#fcd34d; border-color:#92400e; }
 
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-  gap: 16px;
-  margin-bottom: 18px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(310px,1fr));
+  gap:16px;
+  margin-bottom:18px;
 }
 
-.card, .inspector, .console {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 17px;
+.card,.inspector,.console {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:17px;
+  min-width:0;
 }
 
-.card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 10px;
-  margin-bottom: 13px;
+.card-head,.console-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  border-bottom:1px solid var(--border);
+  padding-bottom:10px;
+  margin-bottom:13px;
 }
 
 .card-title {
-  font-size: .83rem;
-  font-weight: 800;
-  letter-spacing: .7px;
-  text-transform: uppercase;
-  color: var(--blue);
+  font-size:.83rem;
+  font-weight:800;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  color:var(--blue);
 }
 
 .badge {
-  font-size: .7rem;
-  font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 5px;
-  background: #3f1d1d;
-  color: #fca5a5;
+  font-size:.7rem;
+  font-weight:800;
+  padding:3px 8px;
+  border-radius:5px;
+  background:#3f1d1d;
+  color:#fca5a5;
 }
-
-.badge.ok {
-  background: #064e3b;
-  color: #6ee7b7;
-}
-
-.badge.warn {
-  background: #78350f;
-  color: #fcd34d;
-}
+.badge.ok { background:#064e3b; color:#6ee7b7; }
+.badge.warn { background:#78350f; color:#fcd34d; }
 
 .metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
 }
 
 .metric {
-  background: var(--panel);
-  border: 1px solid #ffffff0b;
-  border-radius: 7px;
-  padding: 11px;
-  min-width: 0;
+  background:var(--panel);
+  border:1px solid #ffffff0b;
+  border-radius:7px;
+  padding:11px;
+  min-width:0;
 }
 
 .metric-label {
-  font-size: .7rem;
-  color: var(--muted);
-  text-transform: uppercase;
+  font-size:.7rem;
+  color:var(--muted);
+  text-transform:uppercase;
 }
 
 .metric-value {
-  font: 700 1rem/1.4 Consolas, monospace;
-  margin-top: 4px;
-  overflow-wrap: anywhere;
+  font:700 1rem/1.4 Consolas,monospace;
+  margin-top:4px;
+  overflow-wrap:anywhere;
 }
 
 .meter {
-  height: 12px;
-  background: #070b12;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  margin-top: 13px;
-  overflow: hidden;
+  height:12px;
+  background:#070b12;
+  border:1px solid var(--border);
+  border-radius:4px;
+  margin-top:13px;
+  overflow:hidden;
 }
 
 .meter-fill {
-  height: 100%;
-  width: 0;
-  background: linear-gradient(
-    90deg,
-    #10b981,
-    #38bdf8,
-    #f59e0b,
-    #ef4444
-  );
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#10b981,#38bdf8,#f59e0b,#ef4444);
 }
 
 canvas {
-  display: block;
-  width: 100%;
-  height: 110px;
-  background: #080b12;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  margin-top: 12px;
+  display:block;
+  width:100%;
+  height:110px;
+  background:#080b12;
+  border:1px solid var(--border);
+  border-radius:6px;
+  margin-top:12px;
 }
 
 .note {
-  font-size: .78rem;
-  color: var(--muted);
-  margin-top: 10px;
+  font-size:.78rem;
+  color:var(--muted);
+  margin-top:10px;
 }
 
+.warning,.danger-note {
+  padding:10px 12px;
+  border-radius:5px;
+  font-size:.8rem;
+  margin:12px 0;
+}
 .warning {
-  border-left: 3px solid var(--amber);
-  background: #78350f22;
-  padding: 10px 12px;
-  color: #fcd34d;
-  border-radius: 5px;
-  font-size: .8rem;
-  margin: 12px 0;
+  border-left:3px solid var(--amber);
+  background:#78350f22;
+  color:#fcd34d;
 }
-
 .danger-note {
-  border-left: 3px solid var(--red);
-  background: #7f1d1d22;
-  padding: 10px 12px;
-  color: #fecaca;
-  border-radius: 5px;
-  font-size: .8rem;
-  margin: 12px 0;
+  border-left:3px solid var(--red);
+  background:#7f1d1d22;
+  color:#fecaca;
 }
 
 .modules {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-  margin: 18px 0;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:12px;
+  margin:18px 0;
 }
 
 .module {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 13px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:13px;
 }
+.module strong { display:block; color:#fff; margin:5px 0; }
+.module small { color:var(--muted); }
 
-.module strong {
-  display: block;
-  color: #fff;
-  margin: 5px 0;
-}
-
-.module small {
-  color: var(--muted);
-}
-
-.inspector {
-  margin-bottom: 18px;
-}
+.inspector { margin-bottom:18px; }
 
 .flow {
-  background: #080b12;
-  border-left: 3px solid var(--blue);
-  padding: 12px;
-  border-radius: 5px;
-  color: #cbd5e1;
-  font: .8rem/1.6 Consolas, monospace;
-  overflow-wrap: anywhere;
-  margin-bottom: 13px;
+  background:#080b12;
+  border-left:3px solid var(--blue);
+  padding:12px;
+  border-radius:5px;
+  color:#cbd5e1;
+  font:.8rem/1.6 Consolas,monospace;
+  overflow-wrap:anywhere;
+  margin-bottom:13px;
 }
 
 .component-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 11px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:11px;
 }
 
 .component {
-  background: var(--panel);
-  border: 1px solid #ffffff12;
-  border-radius: 7px;
-  padding: 12px;
+  background:var(--panel);
+  border:1px solid #ffffff12;
+  border-radius:7px;
+  padding:12px;
 }
-
 .component h3 {
-  font: 700 .85rem Consolas, monospace;
-  color: var(--blue);
-  margin: 0 0 6px;
+  font:700 .85rem Consolas,monospace;
+  color:var(--blue);
+  margin:0 0 6px;
 }
+.component p { font-size:.78rem; color:var(--muted); }
 
-.component p, .component li {
-  font-size: .78rem;
-  color: var(--muted);
-}
-
-.component ul {
-  padding-left: 18px;
-  margin: 7px 0;
-}
-
-.console {
-  background: #06090f;
-}
-
-.console-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 9px;
-}
+.console { background:#06090f; }
 
 #logOutput {
-  height: 190px;
-  overflow: auto;
-  white-space: pre-wrap;
-  font: .78rem/1.6 Consolas, monospace;
-  color: #a5f3fc;
+  height:190px;
+  overflow:auto;
+  white-space:pre-wrap;
+  font:.78rem/1.6 Consolas,monospace;
+  color:#a5f3fc;
+}
+.log-warn { color:#fcd34d; }
+.log-err { color:#fca5a5; }
+.log-ok { color:#6ee7b7; }
+
+.row { margin:10px 0; }
+.row label { color:var(--muted); font-size:.8rem; }
+.row select { flex:1; min-width:180px; }
+
+.hid-history {
+  background:#080b12;
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:10px;
+  margin-top:12px;
+  max-height:180px;
+  overflow:auto;
+  font:12px/1.6 Consolas,monospace;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
 
-.log-warn {
-  color: #fcd34d;
+.decoder-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:9px;
+  margin-top:10px;
 }
 
-.log-err {
-  color: #fca5a5;
+.decoder-grid label {
+  color:var(--muted);
+  font-size:.75rem;
 }
 
-.log-ok {
-  color: #6ee7b7;
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 9px;
-  margin: 10px 0;
-}
-
-.row label {
-  color: var(--muted);
-  font-size: .8rem;
-}
-
-.row select {
-  min-width: 220px;
-  max-width: 100%;
-  flex: 1;
-}
+.decoder-grid select,.decoder-grid input { width:100%; }
 
 .footer {
-  color: var(--muted);
-  font-size: .75rem;
-  text-align: center;
-  margin: 20px 0 5px;
+  color:var(--muted);
+  font-size:.75rem;
+  text-align:center;
+  margin:20px 0 5px;
 }
 
-a {
-  color: var(--blue);
-}
-
-@media(max-width: 650px) {
-  body {
-    padding: 12px;
-  }
-
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
-  .status-pill {
-    min-width: 100%;
-  }
-
-  h1 {
-    font-size: 1.25rem;
-  }
+@media(max-width:650px) {
+  body { padding:12px; }
+  .grid { grid-template-columns:1fr; }
+  h1 { font-size:1.25rem; }
 }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
 <header>
   <div>
-    <h1>
-      INST-DIAG PRO
-      <span style="color:var(--blue)">V2.0</span>
-    </h1>
-
+    <h1>INST-DIAG PRO <span style="color:var(--blue)">V2.1</span></h1>
     <div class="subtitle">
       Smart Guitar &amp; Instrument Diagnostics · Browser-based tools
     </div>
   </div>
 
   <div class="controls">
-    <span id="sessionStatus" class="status-pill">
-      ● STANDBY
-    </span>
-
-    <button id="btnScan" class="primary">
-      🔎 Scan Devices
-    </button>
-
-    <button id="btnStop" class="danger" disabled>
-      ■ Stop Session
-    </button>
+    <span id="sessionStatus" class="status-pill">● STANDBY</span>
+    <button id="btnScan" class="primary">Scan Devices</button>
+    <button id="btnStop" class="danger" disabled>Stop Session</button>
   </div>
 </header>
 
 <div class="warning">
-  IMPORTANT: A USB device being visible does not prove it is an ENYA/LAVA guitar or identify its PCB.
-  This application reports only information actually exposed by the browser/device.
-  PCB profiles are reference diagrams, not automatic hardware identification.
-  Never probe a powered PCB unless you know the correct test point.
+  IMPORTANT: USB visibility does not prove instrument identity or PCB model.
+  This application displays information exposed by the browser and connected
+  devices. PCB profiles are reference information only.
 </div>
 
 <section class="grid">
 
+  <!-- USB AUDIO -->
   <article class="card">
-
     <div class="card-head">
       <span class="card-title">USB Audio Monitor</span>
       <span id="audioBadge" class="badge">NOT CONNECTED</span>
     </div>
 
     <div class="metrics">
-
       <div class="metric">
         <div class="metric-label">Selected Input</div>
         <div id="audioName" class="metric-value">Not selected</div>
       </div>
-
       <div class="metric">
         <div class="metric-label">Sample Rate / Channels</div>
         <div id="sampleRate" class="metric-value">N/A</div>
       </div>
-
       <div class="metric">
         <div class="metric-label">Live RMS</div>
         <div id="rmsValue" class="metric-value">−∞ dBFS</div>
       </div>
-
       <div class="metric">
         <div class="metric-label">Estimated Pitch</div>
         <div id="pitchValue" class="metric-value">N/A</div>
       </div>
-
+      <div class="metric">
+        <div class="metric-label">Peak Level</div>
+        <div id="peakValue" class="metric-value">−96 dBFS</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Audio Status</div>
+        <div id="audioDetail" class="metric-value">Inactive</div>
+      </div>
     </div>
 
     <div class="meter">
       <div id="rmsBar" class="meter-fill"></div>
     </div>
 
-    <canvas
-      id="scope"
-      width="900"
-      height="180"
-      aria-label="Audio waveform">
-    </canvas>
+    <canvas id="scope" width="900" height="180"></canvas>
 
     <div class="row">
       <label for="audioSelect">Audio input:</label>
-
       <select id="audioSelect">
         <option value="">Scan devices first</option>
       </select>
-
-      <button id="btnStartAudio">
-        Start Audio
-      </button>
+      <button id="btnStartAudio">Start Audio</button>
     </div>
 
     <div class="note">
-      Audio input names are not proof of instrument identity.
-      Choose the guitar/interface input yourself.
+      Select the instrument or audio interface manually.
+      Audio device names do not prove instrument identity.
     </div>
-
   </article>
 
+  <!-- USB HID -->
   <article class="card">
-
     <div class="card-head">
-      <span class="card-title">USB HID Device</span>
+      <span class="card-title">USB HID Monitor</span>
       <span id="hidBadge" class="badge">NOT CONNECTED</span>
     </div>
 
     <div class="metrics">
-
       <div class="metric">
         <div class="metric-label">Device Name</div>
         <div id="hidName" class="metric-value">Not selected</div>
       </div>
-
       <div class="metric">
         <div class="metric-label">VID : PID</div>
         <div id="hidIds" class="metric-value">N/A</div>
       </div>
-
       <div class="metric">
         <div class="metric-label">Input Reports</div>
         <div id="hidPackets" class="metric-value">0</div>
       </div>
-
       <div class="metric">
-        <div class="metric-label">Last Report</div>
-        <div id="hidReport" class="metric-value">No data</div>
+        <div class="metric-label">Last Report ID</div>
+        <div id="hidReportId" class="metric-value">N/A</div>
       </div>
+    </div>
 
+    <div class="metric" style="margin-top:10px">
+      <div class="metric-label">Last Raw HID Report</div>
+      <div id="hidReport" class="metric-value">No data</div>
     </div>
 
     <div class="row">
-
-      <button id="btnHid" class="primary">
-        Choose USB HID Device
-      </button>
-
-      <button id="btnDisconnectHid">
-        Disconnect HID
-      </button>
-
+      <button id="btnHid" class="primary">Choose HID Device</button>
+      <button id="btnDisconnectHid">Disconnect HID</button>
+      <button id="btnClearHid">Clear History</button>
     </div>
 
     <div class="note">
-      HID report bytes are shown as raw data only.
-      They are not decoded into voltage, current, battery or DSP status
-      without the device's documented report protocol.
+      HID bytes are displayed as raw data. They are not automatically converted
+      into voltage, current, battery or DSP status without a documented protocol.
     </div>
 
+    <div class="hid-history" id="hidHistory">HID report history will appear here.</div>
+
+    <div class="card-head" style="margin-top:15px">
+      <span class="card-title">HID Byte Decoder</span>
+      <span class="badge warn">USER CONFIGURATION</span>
+    </div>
+
+    <div class="decoder-grid">
+      <label>
+        Byte Offset
+        <input id="decodeOffset" type="number" min="0" value="0">
+      </label>
+      <label>
+        Data Type
+        <select id="decodeType">
+          <option value="u8">Unsigned 8-bit</option>
+          <option value="s8">Signed 8-bit</option>
+          <option value="u16le">Unsigned 16-bit LE</option>
+          <option value="u16be">Unsigned 16-bit BE</option>
+          <option value="s16le">Signed 16-bit LE</option>
+          <option value="s16be">Signed 16-bit BE</option>
+        </select>
+      </label>
+      <label>
+        Scale / Divisor
+        <input id="decodeScale" type="number" value="1" step="any">
+      </label>
+    </div>
+
+    <div class="row">
+      <button id="btnDecode">Decode Selected Bytes</button>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Decoder Result</div>
+      <div id="decodeResult" class="metric-value">No decoding performed</div>
+    </div>
   </article>
 
+  <!-- HARDWARE TELEMETRY -->
   <article class="card">
-
     <div class="card-head">
       <span class="card-title">Hardware Telemetry</span>
       <span class="badge warn">NO PROBE DATA</span>
     </div>
 
     <div class="metrics">
-
       <div class="metric">
         <div class="metric-label">VBUS / Supply</div>
         <div class="metric-value">NOT AVAILABLE</div>
       </div>
-
       <div class="metric">
         <div class="metric-label">Current</div>
         <div class="metric-value">NOT AVAILABLE</div>
       </div>
-
       <div class="metric">
         <div class="metric-label">Temperature</div>
         <div class="metric-value">NOT AVAILABLE</div>
       </div>
-
       <div class="metric">
         <div class="metric-label">PCB Identity</div>
         <div class="metric-value">UNVERIFIED</div>
       </div>
-
     </div>
 
     <div class="danger-note">
-      A browser cannot measure PCB voltage/current through an ordinary USB connection.
-      A compatible external measurement device and documented data protocol are required.
+      An ordinary USB connection cannot directly measure PCB voltage or current.
+      A compatible external measurement device and documented protocol are required.
     </div>
-
   </article>
 
 </section>
 
+<!-- PCB INSPECTOR -->
 <section class="inspector">
-
   <div class="card-head">
     <span class="card-title">PCB Reference Inspector</span>
     <span class="badge warn">REFERENCE ONLY</span>
   </div>
 
   <div class="row">
-
-    <label for="boardSelect">
-      Choose a reference profile:
-    </label>
-
+    <label for="boardSelect">Reference profile:</label>
     <select id="boardSelect">
-      <option value="enya">
-        ENYA Smart Guitar Mainboard (unverified reference)
-      </option>
-
-      <option value="generic">
-        Generic Smart Guitar Audio Chain
-      </option>
+      <option value="enya">ENYA Smart Guitar Mainboard — Unverified</option>
+      <option value="generic">Generic Smart Guitar Audio Chain</option>
     </select>
-
   </div>
 
-  <div id="signalFlow" class="flow">
-    Reference flow only — not confirmed against a physical schematic.
-  </div>
-
+  <div id="signalFlow" class="flow"></div>
   <div id="componentGrid" class="component-grid"></div>
 
   <div class="note">
-    Component placement, designators, rails and signal routing must be checked
-    against the exact PCB revision and manufacturer's schematic before repair.
+    Component placement, designators, rails and signal routing must be verified
+    against the exact PCB revision and manufacturer's schematic.
   </div>
-
 </section>
 
 <section class="modules" id="moduleGrid"></section>
 
+<!-- EVENT LOG -->
 <section class="console">
-
   <div class="console-head">
-
-    <strong class="card-title">
-      Diagnostic Event Log
-    </strong>
-
+    <strong class="card-title">Diagnostic Event Log</strong>
     <div class="controls">
-
-      <button id="btnSave">
-        Save Report
-      </button>
-
-      <button id="btnGmail">
-        Open Gmail Draft
-      </button>
-
-      <button id="btnClear">
-        Clear Log
-      </button>
-
+      <button id="btnSave">Save Report</button>
+      <button id="btnGmail">Open Gmail Draft</button>
+      <button id="btnClear">Clear Log</button>
     </div>
-
   </div>
 
   <div id="logOutput" role="log" aria-live="polite"></div>
 
   <div class="note">
-    Gmail opens a draft only. The user must review and press Send.
-    Report files are downloaded by the browser and may be subject to its download settings.
+    Gmail opens a draft only. Review the recipient and message before sending.
   </div>
-
 </section>
 
 <div class="footer">
-  Inst-Diag Pro V2.0 · No automatic PCB identity or electrical measurement is claimed.
+  Inst-Diag Pro V2.1 · No automatic PCB identification or electrical measurement is claimed.
 </div>
 
 </div>
@@ -689,1296 +563,752 @@ a {
 <script>
 "use strict";
 
-/* ------------------------------ Configuration ----------------------------- */
+/* ============================== CONFIGURATION ============================== */
 
 const TARGET_GMAIL = "muhdalifaiman@gmail.com";
-
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 const state = {
-  audioContext: null,
-  analyser: null,
-  mediaStream: null,
-  sourceNode: null,
-  animationId: null,
-  audioDevices: [],
-  selectedHid: null,
-  hidPackets: 0,
-  hidListener: null,
-  sessionStarted: null,
-  peakDb: -96,
-  lastPitch: null,
-  audioActive: false,
-  sessionActive: false,
-  reportText: ""
+  audioContext:null,
+  analyser:null,
+  mediaStream:null,
+  sourceNode:null,
+  animationId:null,
+  audioDevices:[],
+  selectedHid:null,
+  hidListener:null,
+  hidPackets:0,
+  lastHidBytes:null,
+  hidHistory:[],
+  sessionStarted:null,
+  peakDb:-96,
+  lastPitch:null,
+  audioActive:false,
+  sessionActive:false
 };
 
 const boardProfiles = {
-
-  enya: {
-
-    name: "ENYA Smart Guitar Mainboard — unverified reference",
-
-    flow:
-      "Possible audio chain (verify with exact schematic): Pickup → Preamp → Audio Codec / ADC-DAC → Digital Audio Bus / DSP → Power Amplifier → Speaker.",
-
-    parts: [
-
-      [
-        "STM32F405",
-        "Main MCU (only if fitted)",
-        "Check the exact package and datasheet. Verify each supply rail, reset and clock using the board schematic."
-      ],
-
-      [
-        "BP1048B2",
-        "Audio DSP / Bluetooth SoC (only if fitted)",
-        "Confirm exact chip marking and pinout. Do not assume internal rail voltages without its datasheet and board design."
-      ],
-
-      [
-        "ES8388",
-        "Stereo audio codec (only if fitted)",
-        "Check analog/digital supply rails, clocks, reset and I²C/I²S activity against the datasheet."
-      ],
-
-      [
-        "TL072",
-        "Dual JFET operational amplifier (only if fitted)",
-        "Confirm the exact TL072 variant and its supply topology before measuring pins or applying power."
-      ],
-
-      [
-        "ACM8623",
-        "Class-D audio amplifier (only if fitted)",
-        "Confirm exact manufacturer datasheet, PVDD/DVDD rails, enable and fault pins before testing."
-      ],
-
-      [
-        "USBLC6-2SC6",
-        "USB ESD protection array (only if fitted)",
-        "Inspect USB data-line continuity and shorts with the board unpowered; confirm pinout from package marking/datasheet."
-      ]
-
+  enya:{
+    name:"ENYA Smart Guitar Mainboard — Unverified Reference",
+    flow:"Possible audio chain (verify against exact schematic): Pickup → Preamp → Audio Codec / ADC-DAC → Digital Audio Bus / DSP → Power Amplifier → Speaker.",
+    parts:[
+      ["STM32F405","Main MCU (only if fitted)","Verify package, datasheet, supply, reset and clock against the board schematic."],
+      ["BP1048B2","Audio DSP / Bluetooth SoC (only if fitted)","Confirm exact chip marking and pinout. Do not assume internal rail voltages."],
+      ["ES8388","Stereo Audio Codec (only if fitted)","Check supply rails, clocks, reset and I²C/I²S activity against the datasheet."],
+      ["TL072","Dual JFET Operational Amplifier (only if fitted)","Confirm exact variant and supply topology before testing."],
+      ["ACM8623","Class-D Audio Amplifier (only if fitted)","Confirm datasheet, supply rails, enable and fault pins before testing."],
+      ["USBLC6-2SC6","USB ESD Protection (only if fitted)","Inspect USB data-line continuity and shorts with the board unpowered."]
     ]
   },
-
-  generic: {
-
-    name: "Generic Smart Guitar Audio Chain — illustrative only",
-
-    flow:
-      "Pickup → Input Buffer / Preamp → ADC / Audio Codec → DSP / MCU → DAC or Digital Amplifier → Speaker / Headphone.",
-
-    parts: [
-
-      [
-        "Pickup / Input",
-        "Analog input stage",
-        "Check connector, cable, solder joints and signal path using appropriate audio test equipment."
-      ],
-
-      [
-        "Preamp",
-        "Input gain / buffer",
-        "Check supply rails and bias only after confirming the circuit schematic."
-      ],
-
-      [
-        "Codec / ADC-DAC",
-        "Analog-to-digital and digital-to-analog conversion",
-        "Check reset, clocks, control bus and digital audio bus using suitable instruments."
-      ],
-
-      [
-        "DSP / MCU",
-        "Control and audio processing",
-        "Check power, reset, clock and firmware state. A USB connection alone does not prove DSP operation."
-      ],
-
-      [
-        "Power amplifier",
-        "Speaker output stage",
-        "Check supply, enable/mute and protection state. Avoid shorting amplifier outputs."
-      ],
-
-      [
-        "USB protection",
-        "ESD protection",
-        "Check for damaged connectors, contamination and shorted data lines with power removed."
-      ]
-
+  generic:{
+    name:"Generic Smart Guitar Audio Chain — Illustrative Only",
+    flow:"Pickup → Input Buffer / Preamp → ADC / Audio Codec → DSP / MCU → DAC or Digital Amplifier → Speaker / Headphone.",
+    parts:[
+      ["Pickup / Input","Analog Input Stage","Check connector, cable, solder joints and signal path."],
+      ["Preamp","Input Gain / Buffer","Check supply rails and bias only after confirming the circuit schematic."],
+      ["Codec / ADC-DAC","Audio Conversion","Check reset, clocks, control bus and digital audio bus."],
+      ["DSP / MCU","Control and Audio Processing","Check power, reset, clock and firmware state."],
+      ["Power Amplifier","Speaker Output Stage","Check supply, enable/mute and protection state. Avoid shorting amplifier outputs."],
+      ["USB Protection","ESD Protection","Check for damaged connectors and shorted data lines with power removed."]
     ]
   }
-
 };
 
 const modules = [
-
-  ["USB Audio", "Waiting for user to select an audio input", "warn"],
-
-  ["USB HID", "Waiting for user permission and device selection", "warn"],
-
-  ["Audio Analysis", "Inactive", "warn"],
-
-  ["PCB Identity", "Not identified — manual verification required", "warn"],
-
-  ["Voltage / Current", "No compatible external probe", "warn"],
-
-  ["Report Export", "Ready", "ok"]
-
+  ["USB Audio","Waiting for audio input selection","warn"],
+  ["USB HID","Waiting for HID permission","warn"],
+  ["Audio Analysis","Inactive","warn"],
+  ["PCB Identity","Not verified","warn"],
+  ["Voltage / Current","No compatible external probe","warn"],
+  ["Report Export","Ready","ok"]
 ];
 
+/* ================================ LOGGING ================================== */
 
-/* --------------------------------- Logging --------------------------------- */
-
-function log(message, type = "info") {
-
-  const line = document.createElement("div");
-
-  line.className =
-    type === "error" ? "log-err" :
-    type === "warn" ? "log-warn" :
-    type === "ok" ? "log-ok" : "";
-
-  line.textContent =
-    `[${new Date().toLocaleTimeString()}] ${message}`;
-
+function log(message,type="info") {
+  const line=document.createElement("div");
+  line.className=type==="error"?"log-err":type==="warn"?"log-warn":type==="ok"?"log-ok":"";
+  line.textContent=`[${new Date().toLocaleTimeString()}] ${message}`;
   $("logOutput").appendChild(line);
-
-  $("logOutput").scrollTop =
-    $("logOutput").scrollHeight;
-
+  $("logOutput").scrollTop=$("logOutput").scrollHeight;
 }
 
-function setBadge(id, text, type = "") {
-
-  const el = $(id);
-
-  el.textContent = text;
-
-  el.className =
-    "badge" + (type ? " " + type : "");
-
+function setBadge(id,text,type="") {
+  $(id).textContent=text;
+  $(id).className="badge"+(type?" "+type:"");
 }
 
-function setSession(text, type = "") {
-
-  const el = $("sessionStatus");
-
-  el.textContent = "● " + text;
-
-  el.className =
-    "status-pill" + (type ? " " + type : "");
-
+function setSession(text,type="") {
+  $("sessionStatus").textContent="● "+text;
+  $("sessionStatus").className="status-pill"+(type?" "+type:"");
 }
 
 function renderModules() {
-
   $("moduleGrid").replaceChildren();
 
-  modules.forEach(([name, detail, status]) => {
+  modules.forEach(([name,detail,status])=>{
+    const card=document.createElement("div");
+    card.className="module";
 
-    const card = document.createElement("div");
-    card.className = "module";
+    const badge=document.createElement("span");
+    badge.className="badge "+(status==="ok"?"ok":"warn");
+    badge.textContent=status.toUpperCase();
 
-    const badge = document.createElement("span");
+    const title=document.createElement("strong");
+    title.textContent=name;
 
-    badge.className =
-      "badge " + (status === "ok" ? "ok" : "warn");
+    const desc=document.createElement("small");
+    desc.textContent=detail;
 
-    badge.textContent = status.toUpperCase();
-
-    const title = document.createElement("strong");
-    title.textContent = name;
-
-    const desc = document.createElement("small");
-    desc.textContent = detail;
-
-    card.append(badge, title, desc);
-
+    card.append(badge,title,desc);
     $("moduleGrid").appendChild(card);
-
   });
-
 }
 
-function updateModule(name, detail, status = "ok") {
-
-  const item = modules.find(x => x[0] === name);
-
-  if (item) {
-
-    item[1] = detail;
-    item[2] = status;
-
+function updateModule(name,detail,status="ok") {
+  const item=modules.find(x=>x[0]===name);
+  if(item) {
+    item[1]=detail;
+    item[2]=status;
     renderModules();
-
   }
-
 }
 
 function renderBoard() {
-
-  const profile =
-    boardProfiles[$("boardSelect").value];
-
-  $("signalFlow").textContent = profile.flow;
-
+  const profile=boardProfiles[$("boardSelect").value];
+  $("signalFlow").textContent=profile.flow;
   $("componentGrid").replaceChildren();
 
-  profile.parts.forEach(([name, role, note]) => {
+  profile.parts.forEach(([name,role,note])=>{
+    const card=document.createElement("article");
+    card.className="component";
 
-    const card = document.createElement("article");
-    card.className = "component";
+    const h=document.createElement("h3");
+    h.textContent=name;
 
-    const h = document.createElement("h3");
-    h.textContent = name;
+    const p=document.createElement("p");
+    p.textContent=role;
 
-    const p = document.createElement("p");
-    p.textContent = role;
+    const detail=document.createElement("p");
+    detail.textContent=note;
 
-    const detail = document.createElement("p");
-    detail.textContent = note;
-
-    card.append(h, p, detail);
-
+    card.append(h,p,detail);
     $("componentGrid").appendChild(card);
-
   });
-
 }
 
-
-/* ------------------------------- Audio input ------------------------------- */
+/* =============================== AUDIO INPUT =============================== */
 
 async function refreshAudioDevices() {
-
-  if (!navigator.mediaDevices?.enumerateDevices) {
-
-    log(
-      "MediaDevices API is unavailable. Use a supported browser on HTTPS or localhost.",
-      "error"
-    );
-
+  if(!navigator.mediaDevices?.enumerateDevices) {
+    log("MediaDevices API is unavailable. Use HTTPS or localhost in a supported browser.","error");
     return [];
-
   }
 
-  const all =
-    await navigator.mediaDevices.enumerateDevices();
+  const all=await navigator.mediaDevices.enumerateDevices();
+  state.audioDevices=all.filter(d=>d.kind==="audioinput");
 
-  state.audioDevices =
-    all.filter(d => d.kind === "audioinput");
-
-  const select = $("audioSelect");
-  const previous = select.value;
-
+  const select=$("audioSelect");
+  const previous=select.value;
   select.replaceChildren();
 
-  if (!state.audioDevices.length) {
-
-    const option = document.createElement("option");
-
-    option.value = "";
-    option.textContent = "No audio inputs found";
-
+  if(!state.audioDevices.length) {
+    const option=document.createElement("option");
+    option.value="";
+    option.textContent="No audio inputs found";
     select.append(option);
-
   } else {
-
-    state.audioDevices.forEach((device, index) => {
-
-      const option = document.createElement("option");
-
-      option.value = device.deviceId;
-
-      option.textContent =
-        device.label ||
-        `Audio input ${index + 1} (name hidden until permission)`;
-
+    state.audioDevices.forEach((device,index)=>{
+      const option=document.createElement("option");
+      option.value=device.deviceId;
+      option.textContent=device.label||`Audio input ${index+1}`;
       select.append(option);
-
     });
 
-    if (state.audioDevices.some(d => d.deviceId === previous)) {
-      select.value = previous;
+    if(state.audioDevices.some(d=>d.deviceId===previous)) {
+      select.value=previous;
     }
-
   }
 
   return state.audioDevices;
-
 }
 
 async function scanDevices() {
+  log("Scanning browser-visible audio inputs...");
 
-  log("Scanning browser-visible audio inputs…");
-
-  if (!navigator.mediaDevices?.getUserMedia) {
-
-    log(
-      "Audio capture is unavailable. Open this page in Chrome/Edge using HTTPS or localhost.",
-      "error"
-    );
-
+  if(!navigator.mediaDevices?.getUserMedia) {
+    log("Audio capture is unavailable in this browser/context.","error");
   } else {
-
     try {
-
-      const permissionStream =
-        await navigator.mediaDevices.getUserMedia({
-          audio: true
-        });
-
-      permissionStream
-        .getTracks()
-        .forEach(track => track.stop());
+      const permission=await navigator.mediaDevices.getUserMedia({audio:true});
+      permission.getTracks().forEach(track=>track.stop());
 
       await refreshAudioDevices();
 
-      log(
-        `Found ${state.audioDevices.length} audio input(s). Select the instrument/interface manually.`,
-        "ok"
-      );
-
-    } catch (error) {
-
-      log(
-        `Audio permission was not granted: ${error.message}`,
-        "warn"
-      );
-
-      try {
-        await refreshAudioDevices();
-      } catch (_) {}
-
+      log(`Found ${state.audioDevices.length} audio input(s). Select the instrument/interface manually.`,"ok");
+    } catch(error) {
+      log(`Audio permission was not granted: ${error.message}`,"warn");
+      try { await refreshAudioDevices(); } catch(_) {}
     }
-
   }
 
-  log(
-    "USB HID is a separate permission flow. Use Choose USB HID Device if the instrument exposes HID."
-  );
-
+  log("HID is a separate permission flow. Use Choose HID Device if the instrument exposes HID.");
 }
 
 async function startAudio() {
-
-  if (!navigator.mediaDevices?.getUserMedia) {
-
-    log(
-      "Audio capture is unavailable in this browser/context.",
-      "error"
-    );
-
+  if(!navigator.mediaDevices?.getUserMedia) {
+    log("Audio capture is unavailable in this browser/context.","error");
     return;
-
   }
 
-  const deviceId = $("audioSelect").value;
-
-  if (!deviceId) {
-
-    log("Select an audio input first.", "warn");
-
+  const deviceId=$("audioSelect").value;
+  if(!deviceId) {
+    log("Select an audio input first.","warn");
     return;
-
   }
 
   await stopAudio(false);
 
   try {
+    const stream=await navigator.mediaDevices.getUserMedia({
+      audio:{
+        deviceId:{exact:deviceId},
+        echoCancellation:false,
+        noiseSuppression:false,
+        autoGainControl:false
+      }
+    });
 
-    const stream =
-      await navigator.mediaDevices.getUserMedia({
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass) throw new Error("Web Audio API is not supported.");
 
-        audio: {
+    const context=new AudioContextClass();
+    if(context.state==="suspended") await context.resume();
 
-          deviceId: {
-            exact: deviceId
-          },
-
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false
-
-        }
-
-      });
-
-    const AudioContextClass =
-      window.AudioContext || window.webkitAudioContext;
-
-    if (!AudioContextClass) {
-
-      throw new Error(
-        "Web Audio API is not supported."
-      );
-
-    }
-
-    const context = new AudioContextClass();
-
-    if (context.state === "suspended") {
-      await context.resume();
-    }
-
-    const source =
-      context.createMediaStreamSource(stream);
-
-    const analyser =
-      context.createAnalyser();
-
-    analyser.fftSize = 2048;
-
-    analyser.smoothingTimeConstant = 0.15;
-
+    const source=context.createMediaStreamSource(stream);
+    const analyser=context.createAnalyser();
+    analyser.fftSize=2048;
+    analyser.smoothingTimeConstant=.15;
     source.connect(analyser);
 
-    state.mediaStream = stream;
-    state.audioContext = context;
-    state.sourceNode = source;
-    state.analyser = analyser;
-    state.audioActive = true;
+    state.mediaStream=stream;
+    state.audioContext=context;
+    state.sourceNode=source;
+    state.analyser=analyser;
+    state.audioActive=true;
 
-    const track =
-      stream.getAudioTracks()[0];
+    const track=stream.getAudioTracks()[0];
+    const settings=track.getSettings();
 
-    const settings =
-      track.getSettings();
+    $("audioName").textContent=track.label||"Selected input";
+    $("sampleRate").textContent=`${context.sampleRate} Hz / ${settings.channelCount||"?"} ch`;
+    $("audioDetail").textContent="Monitoring";
+    setBadge("audioBadge","AUDIO ACTIVE","ok");
 
-    $("audioName").textContent =
-      track.label || "Selected audio input";
+    updateModule("USB Audio","Audio input stream active","ok");
+    updateModule("Audio Analysis","RMS, waveform and pitch estimation active","ok");
 
-    $("sampleRate").textContent =
-      `${context.sampleRate} Hz / ${settings.channelCount || "?"} ch`;
-
-    setBadge(
-      "audioBadge",
-      "AUDIO ACTIVE",
-      "ok"
-    );
-
-    updateModule(
-      "USB Audio",
-      "Audio input stream active",
-      "ok"
-    );
-
-    updateModule(
-      "Audio Analysis",
-      "RMS and waveform monitoring active",
-      "ok"
-    );
-
-    log(
-      `Audio stream started: ${track.label || "selected input"}; ${context.sampleRate} Hz. This does not verify guitar identity.`,
-      "ok"
-    );
-
+    log(`Audio started: ${track.label||"Selected input"}; ${context.sampleRate} Hz. Instrument identity is not verified.`,"ok");
     drawAudio();
-
-  } catch (error) {
-
-    log(
-      `Could not start audio: ${error.message}`,
-      "error"
-    );
-
-    setBadge(
-      "audioBadge",
-      "AUDIO ERROR"
-    );
-
+  } catch(error) {
+    log(`Could not start audio: ${error.message}`,"error");
+    setBadge("audioBadge","AUDIO ERROR");
   }
-
 }
 
-function estimatePitch(buffer, sampleRate) {
+function estimatePitch(buffer,sampleRate) {
+  const size=buffer.length;
+  let rms=0;
 
-  const size = buffer.length;
+  for(let i=0;i<size;i++) rms+=buffer[i]*buffer[i];
+  rms=Math.sqrt(rms/size);
 
-  let rms = 0;
+  if(rms<.012) return null;
 
-  for (let i = 0; i < size; i++) {
-    rms += buffer[i] * buffer[i];
-  }
+  const minLag=Math.max(2,Math.floor(sampleRate/1000));
+  const maxLag=Math.min(Math.floor(sampleRate/65),Math.floor(size/2));
 
-  rms = Math.sqrt(rms / size);
+  let bestLag=-1;
+  let best=-Infinity;
 
-  if (rms < 0.012) {
-    return null;
-  }
-
-  const minLag =
-    Math.max(2, Math.floor(sampleRate / 1000));
-
-  const maxLag =
-    Math.min(
-      Math.floor(sampleRate / 65),
-      Math.floor(size / 2)
-    );
-
-  let bestLag = -1;
-  let best = -Infinity;
-
-  for (let lag = minLag; lag <= maxLag; lag++) {
-
-    let correlation = 0;
-
-    for (let i = 0; i < size - lag; i += 2) {
-
-      correlation +=
-        buffer[i] * buffer[i + lag];
-
+  for(let lag=minLag;lag<=maxLag;lag++) {
+    let correlation=0;
+    for(let i=0;i<size-lag;i+=2) {
+      correlation+=buffer[i]*buffer[i+lag];
     }
-
-    if (correlation > best) {
-
-      best = correlation;
-      bestLag = lag;
-
+    if(correlation>best) {
+      best=correlation;
+      bestLag=lag;
     }
-
   }
 
-  if (bestLag < 0 || best <= 0) {
-    return null;
-  }
-
-  return sampleRate / bestLag;
-
+  if(bestLag<0||best<=0) return null;
+  return sampleRate/bestLag;
 }
 
-let audioFrameCounter = 0;
+let audioFrameCounter=0;
 
 function drawAudio() {
+  if(!state.analyser||!state.audioActive) return;
 
-  if (!state.analyser || !state.audioActive) {
-    return;
-  }
-
-  const analyser = state.analyser;
-
-  const buffer =
-    new Float32Array(analyser.fftSize);
-
+  const analyser=state.analyser;
+  const buffer=new Float32Array(analyser.fftSize);
   analyser.getFloatTimeDomainData(buffer);
 
-  let sum = 0;
+  let sum=0;
+  let peak=0;
 
-  for (let i = 0; i < buffer.length; i++) {
-    sum += buffer[i] * buffer[i];
+  for(let i=0;i<buffer.length;i++) {
+    sum+=buffer[i]*buffer[i];
+    peak=Math.max(peak,Math.abs(buffer[i]));
   }
 
-  const rms =
-    Math.sqrt(sum / buffer.length);
+  const rms=Math.sqrt(sum/buffer.length);
+  const db=rms>.000001?20*Math.log10(rms):-96;
+  const peakDb=peak>.000001?20*Math.log10(peak):-96;
 
-  const db =
-    rms > 0.000001
-      ? 20 * Math.log10(rms)
-      : -96;
+  state.peakDb=Math.max(state.peakDb,db);
 
-  state.peakDb =
-    Math.max(state.peakDb, db);
-
-  $("rmsValue").textContent =
-    `${db.toFixed(1)} dBFS`;
-
-  $("rmsBar").style.width =
-    `${Math.max(0, Math.min(100, (db + 60) / 60 * 100))}%`;
+  $("rmsValue").textContent=`${db.toFixed(1)} dBFS`;
+  $("peakValue").textContent=`${peakDb.toFixed(1)} dBFS`;
+  $("rmsBar").style.width=`${Math.max(0,Math.min(100,(db+60)/60*100))}%`;
 
   audioFrameCounter++;
 
-  if (audioFrameCounter % 5 === 0) {
+  if(audioFrameCounter%5===0) {
+    const pitch=estimatePitch(buffer,state.audioContext.sampleRate);
 
-    const pitch =
-      estimatePitch(
-        buffer,
-        state.audioContext.sampleRate
-      );
-
-    if (pitch && pitch >= 65 && pitch <= 1000) {
-
-      state.lastPitch = pitch;
-
-      $("pitchValue").textContent =
-        `${pitch.toFixed(1)} Hz`;
-
+    if(pitch&&pitch>=65&&pitch<=1000) {
+      state.lastPitch=pitch;
+      $("pitchValue").textContent=`${pitch.toFixed(1)} Hz`;
     } else {
-
-      $("pitchValue").textContent =
-        "No stable pitch";
-
+      $("pitchValue").textContent="No stable pitch";
     }
-
   }
 
-  const canvas = $("scope");
-  const ctx = canvas.getContext("2d");
+  const canvas=$("scope");
+  const ctx=canvas.getContext("2d");
+  const width=canvas.width;
+  const height=canvas.height;
 
-  const width = canvas.width;
-  const height = canvas.height;
-
-  ctx.fillStyle = "#080b12";
-
-  ctx.fillRect(0, 0, width, height);
-
-  ctx.strokeStyle = "#38bdf8";
-  ctx.lineWidth = 2;
-
+  ctx.fillStyle="#080b12";
+  ctx.fillRect(0,0,width,height);
+  ctx.strokeStyle="#38bdf8";
+  ctx.lineWidth=2;
   ctx.beginPath();
 
-  const step =
-    Math.max(1, Math.floor(buffer.length / width));
+  const step=Math.max(1,Math.floor(buffer.length/width));
 
-  for (let x = 0; x < width; x++) {
-
-    const sample =
-      buffer[x * step] || 0;
-
-    const y =
-      height / 2 - sample * (height * 0.42);
-
-    if (x === 0) {
-      ctx.moveTo(x, y);
-    } else {
-      ctx.lineTo(x, y);
-    }
-
+  for(let x=0;x<width;x++) {
+    const sample=buffer[x*step]||0;
+    const y=height/2-sample*(height*.42);
+    if(x===0) ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
   }
 
   ctx.stroke();
-
-  state.animationId =
-    requestAnimationFrame(drawAudio);
-
+  state.animationId=requestAnimationFrame(drawAudio);
 }
 
-async function stopAudio(writeLog = true) {
+async function stopAudio(writeLog=true) {
+  state.audioActive=false;
 
-  state.audioActive = false;
-
-  if (state.animationId) {
-
+  if(state.animationId) {
     cancelAnimationFrame(state.animationId);
-
-    state.animationId = null;
-
+    state.animationId=null;
   }
 
-  if (state.mediaStream) {
-
-    state.mediaStream
-      .getTracks()
-      .forEach(t => t.stop());
-
-    state.mediaStream = null;
-
+  if(state.mediaStream) {
+    state.mediaStream.getTracks().forEach(t=>t.stop());
+    state.mediaStream=null;
   }
 
-  if (state.audioContext) {
-
-    try {
-      await state.audioContext.close();
-    } catch (_) {}
-
-    state.audioContext = null;
-
+  if(state.audioContext) {
+    try { await state.audioContext.close(); } catch(_) {}
+    state.audioContext=null;
   }
 
-  state.analyser = null;
-  state.sourceNode = null;
+  state.analyser=null;
+  state.sourceNode=null;
 
-  $("rmsBar").style.width = "0%";
+  $("rmsBar").style.width="0%";
+  $("audioDetail").textContent="Inactive";
 
-  if ($("audioBadge").textContent === "AUDIO ACTIVE") {
-    setBadge("audioBadge", "STOPPED");
+  if($("audioBadge").textContent==="AUDIO ACTIVE") {
+    setBadge("audioBadge","STOPPED");
   }
 
-  if (writeLog) {
-    log("Audio monitoring stopped.");
-  }
+  updateModule("USB Audio","Audio monitoring stopped","warn");
+  updateModule("Audio Analysis","Inactive","warn");
 
+  if(writeLog) log("Audio monitoring stopped.");
 }
 
-
-/* -------------------------------- USB HID ---------------------------------- */
+/* ================================= USB HID ================================= */
 
 function formatHex(value) {
+  return "0x"+Number(value).toString(16).toUpperCase().padStart(4,"0");
+}
 
-  return "0x" +
-    Number(value)
-      .toString(16)
-      .toUpperCase()
-      .padStart(4, "0");
+function formatBytes(bytes) {
+  return Array.from(bytes)
+    .map(b=>b.toString(16).padStart(2,"0").toUpperCase())
+    .join(" ");
+}
 
+function addHidHistory(text) {
+  const history=$("hidHistory");
+  state.hidHistory.unshift(text);
+  state.hidHistory=state.hidHistory.slice(0,50);
+  history.textContent=state.hidHistory.join("\n");
 }
 
 async function chooseHidDevice() {
-
-  if (!navigator.hid?.requestDevice) {
-
-    log(
-      "WebHID is unavailable. Use desktop Chrome/Edge on a supported secure origin; some platforms do not support WebHID.",
-      "error"
-    );
-
+  if(!navigator.hid?.requestDevice) {
+    log("WebHID is unavailable. Use desktop Chrome or Edge on a supported secure origin.","error");
     return;
-
   }
 
   try {
+    const devices=await navigator.hid.requestDevice({filters:[]});
 
-    const devices =
-      await navigator.hid.requestDevice({
-        filters: []
-      });
-
-    if (!devices.length) {
-
-      log("No HID device selected.", "warn");
-
+    if(!devices.length) {
+      log("No HID device selected.","warn");
       return;
-
     }
 
     await disconnectHid(false);
 
-    const device = devices[0];
-
+    const device=devices[0];
     await device.open();
 
-    state.selectedHid = device;
-    state.hidPackets = 0;
+    state.selectedHid=device;
+    state.hidPackets=0;
+    state.lastHidBytes=null;
 
-    $("hidName").textContent =
-      device.productName || "Unnamed HID device";
+    $("hidName").textContent=device.productName||"Unnamed HID device";
+    $("hidIds").textContent=`${formatHex(device.vendorId)} : ${formatHex(device.productId)}`;
+    $("hidPackets").textContent="0";
+    $("hidReport").textContent="Waiting...";
+    $("hidReportId").textContent="N/A";
 
-    $("hidIds").textContent =
-      `${formatHex(device.vendorId)} : ${formatHex(device.productId)}`;
+    setBadge("hidBadge","HID CONNECTED","ok");
 
-    $("hidPackets").textContent = "0";
-    $("hidReport").textContent = "Waiting…";
+    updateModule("USB HID",`${device.productName||"HID device"} connected; identity not verified`,"ok");
 
-    setBadge(
-      "hidBadge",
-      "HID CONNECTED",
-      "ok"
-    );
-
-    updateModule(
-      "USB HID",
-      `${device.productName || "HID device"} connected; identity not verified`,
-      "ok"
-    );
-
-    state.hidListener = (event) => {
-
-      if (state.selectedHid !== device) {
-        return;
-      }
+    state.hidListener=event=>{
+      if(state.selectedHid!==device) return;
 
       state.hidPackets++;
+      $("hidPackets").textContent=String(state.hidPackets);
 
-      $("hidPackets").textContent =
-        String(state.hidPackets);
+      const bytes=new Uint8Array(
+        event.data.buffer,
+        event.data.byteOffset,
+        event.data.byteLength
+      );
 
-      const bytes =
-        new Uint8Array(
-          event.data.buffer,
-          event.data.byteOffset,
-          event.data.byteLength
-        );
+      state.lastHidBytes=Array.from(bytes);
 
-      const preview =
-        Array.from(bytes.slice(0, 16))
-          .map(b => b.toString(16).padStart(2, "0"))
-          .join(" ");
+      const hex=formatBytes(bytes);
+      $("hidReportId").textContent=String(event.reportId);
+      $("hidReport").textContent=hex||"(empty)";
 
-      $("hidReport").textContent =
-        `ID ${event.reportId}: ${preview || "(empty)"}`;
-
+      const line=`#${state.hidPackets} | ${new Date().toLocaleTimeString()} | ID ${event.reportId} | ${hex}`;
+      addHidHistory(line);
     };
 
-    device.addEventListener(
-      "inputreport",
-      state.hidListener
-    );
+    device.addEventListener("inputreport",state.hidListener);
+    device.addEventListener("disconnect",onHidDisconnect);
 
-    device.addEventListener(
-      "disconnect",
-      onHidDisconnect
-    );
-
-    log(
-      `HID connected: ${device.productName || "Unnamed"} (${formatHex(device.vendorId)}:${formatHex(device.productId)}). Raw reports only; no PCB match inferred.`,
-      "ok"
-    );
-
-  } catch (error) {
-
-    log(
-      `HID selection/connection failed: ${error.message}`,
-      "warn"
-    );
-
+    log(`HID connected: ${device.productName||"Unnamed"} (${formatHex(device.vendorId)}:${formatHex(device.productId)}). Raw reports only.`,"ok");
+  } catch(error) {
+    log(`HID selection/connection failed: ${error.message}`,"warn");
   }
-
 }
 
 function onHidDisconnect(event) {
+  if(state.selectedHid&&event.device===state.selectedHid) {
+    state.selectedHid=null;
+    state.hidListener=null;
 
-  if (
-    state.selectedHid &&
-    event.device === state.selectedHid
-  ) {
+    setBadge("hidBadge","DISCONNECTED");
+    $("hidName").textContent="Not connected";
+    $("hidReport").textContent="No data";
+    $("hidIds").textContent="N/A";
 
-    state.selectedHid = null;
-    state.hidListener = null;
-
-    setBadge(
-      "hidBadge",
-      "DISCONNECTED"
-    );
-
-    $("hidName").textContent =
-      "Not connected";
-
-    $("hidReport").textContent =
-      "No data";
-
-    updateModule(
-      "USB HID",
-      "Device disconnected",
-      "warn"
-    );
-
-    log(
-      "HID device disconnected.",
-      "warn"
-    );
-
+    updateModule("USB HID","Device disconnected","warn");
+    log("HID device disconnected.","warn");
   }
-
 }
 
-async function disconnectHid(writeLog = true) {
+async function disconnectHid(writeLog=true) {
+  const device=state.selectedHid;
+  if(!device) return;
 
-  const device = state.selectedHid;
+  if(state.hidListener) {
+    device.removeEventListener("inputreport",state.hidListener);
+  }
 
-  if (!device) {
+  device.removeEventListener("disconnect",onHidDisconnect);
+
+  state.selectedHid=null;
+  state.hidListener=null;
+  state.lastHidBytes=null;
+
+  try {
+    if(device.opened) await device.close();
+  } catch(error) {
+    log(`HID close warning: ${error.message}`,"warn");
+  }
+
+  setBadge("hidBadge","NOT CONNECTED");
+  $("hidName").textContent="Not connected";
+  $("hidIds").textContent="N/A";
+  $("hidReport").textContent="No data";
+  $("hidReportId").textContent="N/A";
+
+  updateModule("USB HID","Not connected","warn");
+
+  if(writeLog) log("HID device disconnected.");
+}
+
+function decodeHidBytes() {
+  if(!state.lastHidBytes) {
+    $("decodeResult").textContent="No HID report available";
     return;
   }
 
-  if (state.hidListener) {
+  const offset=Math.max(0,Number($("decodeOffset").value)||0);
+  const type=$("decodeType").value;
+  const scale=Number($("decodeScale").value);
 
-    device.removeEventListener(
-      "inputreport",
-      state.hidListener
-    );
-
+  if(!Number.isFinite(scale)||scale===0) {
+    $("decodeResult").textContent="Invalid scale/divisor";
+    return;
   }
 
-  device.removeEventListener(
-    "disconnect",
-    onHidDisconnect
-  );
+  const bytes=state.lastHidBytes;
+  let value;
+  let required=1;
 
-  state.selectedHid = null;
-  state.hidListener = null;
+  if(type==="u8") {
+    value=bytes[offset];
+  } else if(type==="s8") {
+    value=bytes[offset];
+    if(value!==undefined&&value>127) value-=256;
+  } else {
+    required=2;
 
-  try {
-
-    if (device.opened) {
-      await device.close();
+    if(type==="u16le") {
+      value=bytes[offset]|(bytes[offset+1]<<8);
+    } else if(type==="u16be") {
+      value=(bytes[offset]<<8)|bytes[offset+1];
+    } else if(type==="s16le") {
+      value=bytes[offset]|(bytes[offset+1]<<8);
+      if(value>32767) value-=65536;
+    } else if(type==="s16be") {
+      value=(bytes[offset]<<8)|bytes[offset+1];
+      if(value>32767) value-=65536;
     }
-
-  } catch (error) {
-
-    log(
-      `HID close warning: ${error.message}`,
-      "warn"
-    );
-
   }
 
-  setBadge(
-    "hidBadge",
-    "NOT CONNECTED"
-  );
-
-  $("hidName").textContent =
-    "Not connected";
-
-  $("hidIds").textContent =
-    "N/A";
-
-  $("hidReport").textContent =
-    "No data";
-
-  updateModule(
-    "USB HID",
-    "Not connected",
-    "warn"
-  );
-
-  if (writeLog) {
-    log("HID device disconnected.");
+  if(offset+required>bytes.length||value===undefined) {
+    $("decodeResult").textContent="Not enough bytes at selected offset";
+    return;
   }
 
+  $("decodeResult").textContent=
+    `${value} / ${scale} = ${(value/scale).toFixed(4)} (raw value: ${value})`;
+
+  log(`HID decoder: offset ${offset}, type ${type}, raw value ${value}. This is user-configured interpretation only.`,"ok");
 }
 
-
-/* ------------------------------- Reporting -------------------------------- */
+/* ================================ REPORTING ================================ */
 
 function buildReport() {
+  const board=boardProfiles[$("boardSelect").value];
 
-  const board =
-    boardProfiles[$("boardSelect").value];
-
-  const lines = [
-
-    "INST-DIAG PRO V2.0 — DIAGNOSTIC REPORT",
-
+  return [
+    "INST-DIAG PRO V2.1 — DIAGNOSTIC REPORT",
     `Timestamp: ${new Date().toLocaleString()}`,
-
-    `Session started: ${
-      state.sessionStarted
-        ? state.sessionStarted.toLocaleString()
-        : "Not started"
-    }`,
-
+    `Session started: ${state.sessionStarted?state.sessionStarted.toLocaleString():"Not started"}`,
     "",
-
-    "--- DEVICE STATUS ---",
-
+    "--- AUDIO STATUS ---",
     `Audio: ${$("audioBadge").textContent}`,
-
     `Audio input: ${$("audioName").textContent}`,
-
     `Sample rate/channels: ${$("sampleRate").textContent}`,
-
     `Current RMS: ${$("rmsValue").textContent}`,
-
-    `Peak RMS: ${state.peakDb.toFixed(1)} dBFS`,
-
-    `Last estimated pitch: ${
-      state.lastPitch
-        ? state.lastPitch.toFixed(1) + " Hz"
-        : "N/A"
-    }`,
-
+    `Peak RMS: ${$("peakValue").textContent}`,
+    `Maximum RMS observed: ${state.peakDb.toFixed(1)} dBFS`,
+    `Last estimated pitch: ${state.lastPitch?state.lastPitch.toFixed(1)+" Hz":"N/A"}`,
+    "",
+    "--- HID STATUS ---",
     `HID: ${$("hidBadge").textContent}`,
-
     `HID device: ${$("hidName").textContent}`,
-
-    `HID VID:PID: ${$("hidIds").textContent}`,
-
-    `HID input reports: ${state.hidPackets}`,
-
-    `Last raw HID report: ${$("hidReport").textContent}`,
-
-    "Voltage/current/temperature: NOT AVAILABLE — no compatible external probe",
-
+    `VID:PID: ${$("hidIds").textContent}`,
+    `Input reports: ${state.hidPackets}`,
+    `Last report ID: ${$("hidReportId").textContent}`,
+    `Last raw report: ${$("hidReport").textContent}`,
+    "",
+    "--- HID REPORT HISTORY ---",
+    ...state.hidHistory.slice().reverse(),
+    "",
+    "--- HARDWARE TELEMETRY ---",
+    "Voltage: NOT AVAILABLE — no compatible external probe",
+    "Current: NOT AVAILABLE — no compatible external probe",
+    "Temperature: NOT AVAILABLE — no compatible external probe",
     "PCB identity: NOT VERIFIED",
-
     "",
-
-    "--- SELECTED PCB REFERENCE (NOT HARDWARE IDENTIFICATION) ---",
-
+    "--- SELECTED PCB REFERENCE ---",
     board.name,
-
     board.flow,
-
     "",
-
     "--- MODULE STATUS ---",
-
-    ...modules.map(
-      m => `${m[0]}: ${m[1]} [${m[2]}]`
-    ),
-
+    ...modules.map(m=>`${m[0]}: ${m[1]} [${m[2]}]`),
     "",
-
     "--- SESSION LOG ---",
-
     $("logOutput").innerText,
-
     "",
-
-    "NOTE: Browser-visible USB/audio information does not prove the physical instrument model.",
-
-    "No voltage/current readings are generated without a compatible external measurement device."
-
-  ];
-
-  return lines.join("\n");
-
+    "IMPORTANT:",
+    "Browser-visible USB/audio information does not prove the physical instrument model.",
+    "HID bytes are raw data unless a documented report protocol is available.",
+    "No voltage/current readings are generated without compatible external measurement hardware."
+  ].join("\n");
 }
 
 function downloadReport() {
+  const report=buildReport();
+  const blob=new Blob([report],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
 
-  const report = buildReport();
+  const a=document.createElement("a");
+  const stamp=new Date().toISOString().replace(/[:.]/g,"-");
 
-  const blob =
-    new Blob(
-      [report],
-      { type: "text/plain;charset=utf-8" }
-    );
-
-  const url =
-    URL.createObjectURL(blob);
-
-  const a =
-    document.createElement("a");
-
-  const stamp =
-    new Date()
-      .toISOString()
-      .replace(/[:.]/g, "-");
-
-  a.href = url;
-
-  a.download =
-    `InstDiagPro_V2_Report_${stamp}.txt`;
+  a.href=url;
+  a.download=`InstDiagPro_V2-1_Report_${stamp}.txt`;
 
   document.body.appendChild(a);
-
   a.click();
-
   a.remove();
 
-  setTimeout(
-    () => URL.revokeObjectURL(url),
-    60000
-  );
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
 
-  state.reportText = report;
-
-  log(
-    "Report download requested. Check the browser Downloads list.",
-    "ok"
-  );
-
+  log("Report download requested. Check your browser Downloads list.","ok");
+  updateModule("Report Export","Report generated","ok");
 }
 
 function openGmailDraft() {
+  const report=buildReport();
 
-  const report = buildReport();
+  const subject=encodeURIComponent(
+    `Inst-Diag Pro V2.1 Report — ${new Date().toLocaleDateString()}`
+  );
 
-  const subject =
-    encodeURIComponent(
-      `Inst-Diag Pro V2.0 Report — ${new Date().toLocaleDateString()}`
-    );
+  const bodyText=report.length>7000
+    ?report.slice(0,7000)+"\n\n[Report shortened for Gmail URL. Download the full TXT report separately.]"
+    :report;
 
-  const shortBody =
-    report.length > 7000
-      ? report.slice(0, 7000) +
-        "\n\n[Report shortened for Gmail URL. Download the full TXT report separately.]"
-      : report;
+  const url=
+    `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(TARGET_GMAIL)}&su=${subject}&body=${encodeURIComponent(bodyText)}`;
 
-  const body =
-    encodeURIComponent(shortBody);
+  const opened=window.open(url,"_blank");
 
-  const url =
-    `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(TARGET_GMAIL)}&su=${subject}&body=${body}`;
-
-  const opened =
-    window.open(url, "_blank");
-
-  if (!opened) {
-
-    log(
-      "Popup blocked. Allow popups for this page, then click Open Gmail Draft again.",
-      "warn"
-    );
-
+  if(!opened) {
+    log("Popup blocked. Allow popups and try again.","warn");
   } else {
-
-    log(
-      "Gmail compose opened. Review the recipient and report, then send manually.",
-      "ok"
-    );
-
+    log("Gmail compose opened. Review the recipient and message before sending.","ok");
   }
-
 }
 
-
-/* ----------------------------- Session control ----------------------------- */
+/* ============================== SESSION CONTROL ============================ */
 
 async function stopSession() {
-
   await stopAudio(false);
-
   await disconnectHid(false);
 
-  state.sessionActive = false;
+  state.sessionActive=false;
 
-  $("btnStop").disabled = true;
-
-  $("btnScan").disabled = false;
+  $("btnStop").disabled=true;
+  $("btnScan").disabled=false;
 
   setSession("STANDBY");
 
-  log(
-    "Session stopped. No physical PCB test was performed."
-  );
+  log("Session stopped. No physical PCB test was performed.");
 
   downloadReport();
-
 }
 
 async function startSession() {
+  if(state.sessionActive) return;
 
-  if (state.sessionActive) {
-    return;
-  }
+  state.sessionActive=true;
+  state.sessionStarted=new Date();
+  state.peakDb=-96;
+  state.lastPitch=null;
 
-  state.sessionActive = true;
+  $("btnScan").disabled=true;
+  $("btnStop").disabled=false;
 
-  state.sessionStarted = new Date();
+  setSession("SCANNING","warn");
 
-  state.peakDb = -96;
-
-  state.lastPitch = null;
-
-  $("btnScan").disabled = true;
-
-  $("btnStop").disabled = false;
-
-  setSession(
-    "SCANNING",
-    "warn"
-  );
-
-  log(
-    "Session started. Browser-visible device discovery only; PCB identity remains unverified."
-  );
+  log("Session started. Browser-visible device discovery only; PCB identity remains unverified.");
 
   await scanDevices();
 
-  if (!state.audioActive && !state.selectedHid) {
-
-    setSession(
-      "DEVICE LIST READY",
-      "warn"
-    );
-
-    log(
-      "Device list refreshed. Select an audio input or separately choose a HID device."
-    );
-
-  }
-
+  setSession("DEVICE LIST READY","warn");
+  log("Select an audio input or separately choose a HID device.");
 }
 
+/* ================================= EVENTS ================================== */
 
-/* --------------------------------- Events ---------------------------------- */
+$("btnScan").addEventListener("click",startSession);
+$("btnStop").addEventListener("click",stopSession);
+$("btnStartAudio").addEventListener("click",startAudio);
+$("btnHid").addEventListener("click",chooseHidDevice);
+$("btnDisconnectHid").addEventListener("click",()=>disconnectHid());
+$("btnDecode").addEventListener("click",decodeHidBytes);
+$("btnSave").addEventListener("click",downloadReport);
+$("btnGmail").addEventListener("click",openGmailDraft);
 
-$("btnScan").addEventListener(
-  "click",
-  startSession
-);
+$("btnClear").addEventListener("click",()=>{
+  $("logOutput").replaceChildren();
+  log("Log cleared.");
+});
 
-$("btnStop").addEventListener(
-  "click",
-  stopSession
-);
+$("btnClearHid").addEventListener("click",()=>{
+  state.hidHistory=[];
+  $("hidHistory").textContent="HID report history cleared.";
+  log("HID report history cleared.");
+});
 
-$("btnStartAudio").addEventListener(
-  "click",
-  startAudio
-);
+$("boardSelect").addEventListener("change",renderBoard);
 
-$("btnHid").addEventListener(
-  "click",
-  chooseHidDevice
-);
+$("audioSelect").addEventListener("change",()=>{
+  log("Audio input selection changed. Press Start Audio to monitor it.");
+});
 
-$("btnDisconnectHid").addEventListener(
-  "click",
-  () => disconnectHid()
-);
-
-$("btnSave").addEventListener(
-  "click",
-  downloadReport
-);
-
-$("btnGmail").addEventListener(
-  "click",
-  openGmailDraft
-);
-
-$("btnClear").addEventListener(
-  "click",
-  () => {
-    $("logOutput").replaceChildren();
-    log("Log cleared.");
+window.addEventListener("beforeunload",()=>{
+  if(state.animationId) cancelAnimationFrame(state.animationId);
+  if(state.mediaStream) {
+    state.mediaStream.getTracks().forEach(t=>t.stop());
   }
-);
+});
 
-$("boardSelect").addEventListener(
-  "change",
-  renderBoard
-);
-
-$("audioSelect").addEventListener(
-  "change",
-  () => log(
-    "Audio input selection changed. Press Start Audio to monitor it."
-  )
-);
-
-window.addEventListener(
-  "beforeunload",
-  () => {
-
-    if (state.animationId) {
-      cancelAnimationFrame(state.animationId);
-    }
-
-    if (state.mediaStream) {
-      state.mediaStream
-        .getTracks()
-        .forEach(t => t.stop());
-    }
-
-  }
-);
-
-
-/* ------------------------------ Initialization ----------------------------- */
+/* ============================== INITIALIZATION ============================= */
 
 renderBoard();
-
 renderModules();
 
-log(
-  "Inst-Diag Pro V2.0 ready. Press Scan Devices to list audio inputs."
-);
+log("Inst-Diag Pro V2.1 ready. Press Scan Devices to begin.");
 
-if (!window.isSecureContext) {
-
-  log(
-    "Warning: WebHID and microphone access generally require HTTPS or localhost.",
-    "warn"
-  );
-
+if(!window.isSecureContext) {
+  log("Warning: Microphone and WebHID access generally require HTTPS or localhost.","warn");
 }
 
-if (!navigator.hid) {
-
-  log(
-    "WebHID API not detected in this browser. HID functions may be unavailable.",
-    "warn"
-  );
-
+if(!navigator.hid) {
+  log("WebHID API not detected. HID functions may be unavailable in this browser.","warn");
 }
-
 </script>
 
 </body>
