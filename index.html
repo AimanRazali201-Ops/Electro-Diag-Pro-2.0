@@ -114,7 +114,7 @@
           <option value="">No External Instrument Audio Detected</option>
         </select>
         <button id="btnScanSync">🎹 Scan &amp; Sync Instrument</button>
-        <button id="btnStopSync" class="btn-stop" disabled title="Stop all connections, save session data, and send copy to Gmail">⏹ Stop Scan &amp; Sync</button>
+        <button id="btnStopSync" class="btn-stop" disabled title="Stop all connections, auto-save report to laptop, and open Gmail copy">⏹ Stop Scan &amp; Sync</button>
       </div>
     </header>
 
@@ -233,7 +233,7 @@
       { vendorId: 0x1FC9 }, // NXP Semiconductors (Smart Audio DSP)
       { vendorId: 0x303A }, // Espressif ESP32-S2/S3 USB OTG
       { vendorId: 0x0D8C }, // C-Media USB Audio Interface
-      { vendorId: 0x1235 }  // ENYA NEXG II / Focusrite / Class-Compliant Instrument Interface
+      { vendorId: 0x1235 }  // ENYA NEXG II / Inspire / Class-Compliant Instrument Interface
     ];
 
     function isExternalInstrumentAudio(device) {
@@ -690,7 +690,7 @@
     }
 
     // =========================================================================
-    // 5. INSTRUMENT USB AUDIO DSP READER (ENYA NEXG II / USB AUDIO CLASS)
+    // 5. INSTRUMENT USB AUDIO DSP READER (ENYA NEXG II / INSPIRE / USB AUDIO)
     // =========================================================================
     async function startInstrumentAudioDSP() {
       try {
@@ -842,7 +842,7 @@
     }
 
     // =========================================================================
-    // 6. SMART INSTRUMENT USB HID / MIDI / SERIAL TELEMETRY LINK
+    // 6. SMART INSTRUMENT USB HID / TELEMETRY LINK
     // =========================================================================
     async function connectInstrumentHID() {
       if (!('hid' in navigator)) {
@@ -893,7 +893,7 @@
     }
 
     // =========================================================================
-    // 7. SCAN & SYNC / STOP & GMAIL REPORT EXPORT
+    // 7. SCAN & SYNC / STOP, AUTO-SAVE TO LAPTOP & GMAIL REPORT EXPORT
     // =========================================================================
     async function startScanAndSync() {
       sessionStartTime = new Date();
@@ -949,12 +949,16 @@
       document.getElementById('btnStopSync').disabled = true;
 
       const boardInfo = UNIFIED_DIAGNOSTIC_DB.board_mappings[currentDetectedBoardId];
+      const boardCode = boardInfo ? boardInfo.board_code : 'UNIDENTIFIED';
       const logText = document.getElementById('logOutput').innerText;
+      const now = new Date();
+      const dateStamp = now.toISOString().slice(0, 10);
+      const timeStamp = now.toTimeString().slice(0, 8).replace(/:/g, '-');
 
       const reportBody = [
         `INST-DIAG PRO — HARDWARE DIAGNOSTIC REPORT`,
-        `Timestamp: ${new Date().toLocaleString('en-GB')}`,
-        `Detected PCB Profile: ${boardInfo ? `${boardInfo.board_name} [Code: ${boardInfo.board_code}]` : 'N/A'}`,
+        `Timestamp: ${now.toLocaleString('en-GB')}`,
+        `Detected PCB Profile: ${boardInfo ? `${boardInfo.board_name} [Code: ${boardCode}]` : 'N/A'}`,
         `Signal Flow: ${boardInfo ? boardInfo.signal_flow : 'N/A'}`,
         `Peak Pickup RMS: ${peakRmsDb.toFixed(1)} dBFS`,
         `Last Detected Pitch: ${lastDetectedFreq}`,
@@ -967,9 +971,22 @@
         logText
       ].join('\n');
 
-      logMsg(`Session stopped. Preparing diagnostic copy for ${TARGET_GMAIL}...`, 'ok');
+      // 1. AUTO-SAVE REPORT FILE TO LAPTOP (DOWNLOADS FOLDER)
+      const fileName = `InstDiagPro_${boardCode}_${dateStamp}_${timeStamp}.txt`;
+      const blob = new Blob([reportBody], { type: 'text/plain;charset=utf-8' });
+      const downloadUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = downloadUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(downloadUrl);
 
-      const subject = encodeURIComponent(`Inst-Diag Pro Report [${boardInfo ? boardInfo.board_code : 'UNIDENTIFIED'}] - ${new Date().toLocaleDateString('en-GB')}`);
+      logMsg(`Session stopped. Report auto-saved to laptop (${fileName}) and opening Gmail draft for ${TARGET_GMAIL}...`, 'ok');
+
+      // 2. AUTO-OPEN GMAIL DRAFT WITH FULL REPORT COPY
+      const subject = encodeURIComponent(`Inst-Diag Pro Report [${boardCode}] - ${now.toLocaleDateString('en-GB')}`);
       const body = encodeURIComponent(reportBody);
       window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${TARGET_GMAIL}&su=${subject}&body=${body}`, '_blank');
 
