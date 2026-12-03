@@ -32,6 +32,7 @@
     button.btn-stop { background-color: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; font-weight: 600; }
     button.btn-stop:hover:not(:disabled) { background-color: #dc2626; border-color: #b91c1c; color: #fff; }
 
+    /* Kotak Paparan Auto-Detect PCB (Bukan Dropdown Manual) */
     .pcb-auto-box {
       background-color: var(--bg-panel);
       color: var(--text-muted);
@@ -86,6 +87,7 @@
     .log-err { color: #fca5a5; }
     .log-ok { color: #6ee7b7; }
 
+    /* PCB & Component Inspector Panel */
     .pcb-inspector { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px; margin-bottom: 20px; }
     .pcb-flow { background: #080b12; border-left: 3px solid var(--accent-blue); padding: 10px 14px; border-radius: 4px; font-family: 'Consolas', monospace; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 14px; }
     .pcb-comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
@@ -103,19 +105,22 @@
         <p>Smart Guitar &amp; Instrument Hardware Diagnostics (Enya / LAVA / USB-C DSP)</p>
       </div>
       <div class="controls">
-        <div id="pcbAutoDisplay" class="pcb-auto-box">
+        <!-- Kotak Paparan Automatik PCB & Code (Tiada Dropdown Manual) -->
+        <div id="pcbAutoDisplay" class="pcb-auto-box" title="Auto-detected PCB Name &amp; Code after connecting cable and pressing Scan &amp; Sync">
           <span>🔌</span>
           <span id="pcbAutoText">PCB: STANDBY (Awaiting Scan &amp; Sync)</span>
         </div>
-        <select id="audioSourceSelect" title="External Smart Guitar USB Audio Input">
+        <select id="audioSourceSelect" title="External Smart Guitar USB Audio Input Only">
           <option value="">No External Instrument Audio Detected</option>
         </select>
         <button id="btnScanSync">🎹 Scan &amp; Sync Instrument</button>
-        <button id="btnStopSync" class="btn-stop" disabled>⏹ Stop Scan &amp; Sync</button>
+        <button id="btnStopSync" class="btn-stop" disabled title="Stop all connections, save session data, and send copy to Gmail">⏹ Stop Scan &amp; Sync</button>
       </div>
     </header>
 
+    <!-- TOP TELEMETRY PANELS -->
     <div class="grid-top">
+      <!-- PANEL 1: REAL USB AUDIO DSP -->
       <div class="card">
         <div class="card-header">
           <span class="card-title">Instrument USB Audio DSP Reader</span>
@@ -145,6 +150,7 @@
         <canvas id="scopeCanvas" width="500" height="90"></canvas>
       </div>
 
+      <!-- PANEL 2: LIVE RAIL & PCB PROBE TELEMETRY -->
       <div class="card">
         <div class="card-header">
           <span class="card-title">Smart Instrument MCU &amp; Bus Telemetry</span>
@@ -160,7 +166,7 @@
             <div class="metric-value" id="valHidPackets">IDLE</div>
           </div>
           <div class="metric-box">
-            <div class="metric-label">Supply / VBUS (USB Bus)</div>
+            <div class="metric-label">Supply / VBUS (Serial Probe)</div>
             <div class="metric-value" id="valVbus">NO EXT PROBE</div>
           </div>
           <div class="metric-box">
@@ -175,8 +181,10 @@
       </div>
     </div>
 
+    <!-- HARDWARE I/O MODULES -->
     <div class="modules-grid" id="modulesContainer"></div>
 
+    <!-- PCB COMPONENT & TEST POINT INSPECTOR -->
     <div class="pcb-inspector">
       <div class="card-header">
         <span class="card-title" id="pcbInspectorTitle">PCB Component &amp; Test Point Map (STANDBY)</span>
@@ -186,9 +194,10 @@
       <div class="pcb-comp-grid" id="pcbComponentGrid"></div>
     </div>
 
+    <!-- DIAGNOSTIC CONSOLE -->
     <div class="console-box">
       <div class="console-header">
-        <span>SMART INSTRUMENT DIAGNOSTIC LOG (USB AUDIO + MIDI + WEBUSB + WEBHID)</span>
+        <span>SMART INSTRUMENT DIAGNOSTIC LOG (PHONE &amp; LAPTOP HARDWARE FILTERED OUT)</span>
         <button id="btnClearLog" style="padding: 3px 8px; font-size: 0.75rem;">Clear Log</button>
       </div>
       <div id="logOutput"></div>
@@ -196,109 +205,257 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 1. STRICT HARDWARE FILTER RULES (EXCLUDE ALL PHONE & LAPTOP MICS / HID)
+    // =========================================================================
     const TARGET_GMAIL = 'muhdalifaiman201@gmail.com';
-
-    // Hanya sekat mikrofon dalaman telefon/laptop yang sahih (jangan sekat "USB Audio" atau "Headset" luar)
-    const STRICT_INTERNAL_MIC_BLOCKLIST = [
-      'internal mic', 'phone mic', 'speakerphone', 'earpiece', 'handset',
-      'microphone array', 'realtek', 'intel smart sound', 'internal microphone',
-      'built-in', 'builtin', 'stereo mix', 'webcam', 'telephony'
+    const INTERNAL_AUDIO_EXACT_BLOCKLIST = [
+      'default', 'communications', 'internal mic', 'phone mic', 'speakerphone', 'earpiece', 'handset'
     ];
-
-    const INTERNAL_HID_VID_BLOCKLIST = [0x27C6, 0x06CB, 0x04F3, 0x8087, 0x1022, 0x046D, 0x1532, 0x045E];
+    const INTERNAL_AUDIO_KEYWORD_BLOCKLIST = [
+      'microphone array', 'amd audio', 'realtek', 'intel smart sound', 'internal microphone',
+      'built-in', 'builtin', 'communications -', 'default -', 'stereo mix', 'webcam',
+      'camera', 'speakerphone', 'earpiece', 'telephony'
+    ];
+    const INTERNAL_HID_VID_BLOCKLIST = [
+      0x27C6, // Goodix Touchpad / Fingerprint
+      0x06CB, // Synaptics Touchpad
+      0x04F3, // ELAN Touchpad
+      0x8087, // Intel Internal HID
+      0x1022, // AMD Internal Sensor
+      0x046D, // Logitech Mouse/Keyboard
+      0x1532, // Razer Peripherals
+      0x045E  // Microsoft Peripherals
+    ];
+    const SMART_INSTRUMENT_FILTERS = [
+      { vendorId: 0x0483 }, // STMicroelectronics (Enya Inspire Pro / Smart Guitars)
+      { vendorId: 0x2207 }, // Rockchip (LAVA ME 3 / ME 4 / Smart DSP Guitars)
+      { vendorId: 0x1FC9 }, // NXP Semiconductors (Smart Audio DSP)
+      { vendorId: 0x303A }, // Espressif ESP32-S2/S3 USB OTG
+      { vendorId: 0x0D8C }, // C-Media USB Audio Interface
+      { vendorId: 0x1235 }  // ENYA NEXG II / Focusrite / Class-Compliant Instrument Interface
+    ];
 
     function isExternalInstrumentAudio(device) {
       if (!device || !device.label) return false;
-      const lower = device.label.trim().toLowerCase();
-      // Jika label mengandungi usb, otg, guitar, enya, lava, audio interface -> sentiasa benarkan
-      if (/(usb|otg|guitar|enya|nexg|inspire|lava|valeton|midi|interface|headset)/i.test(lower)) {
-        return true;
-      }
       if (device.deviceId === 'default' || device.deviceId === 'communications') return false;
-      return !STRICT_INTERNAL_MIC_BLOCKLIST.some(blocked => lower.includes(blocked));
+      const lower = device.label.trim().toLowerCase();
+      if (INTERNAL_AUDIO_EXACT_BLOCKLIST.includes(lower)) return false;
+      return !INTERNAL_AUDIO_KEYWORD_BLOCKLIST.some(blocked => lower.includes(blocked));
     }
 
+    function isExternalSmartInstrumentHID(device) {
+      if (!device) return false;
+      if (INTERNAL_HID_VID_BLOCKLIST.includes(device.vendorId)) return false;
+      const isMouseOrKeyboard = device.collections?.some(c =>
+        c.usagePage === 0x01 && (c.usage === 0x02 || c.usage === 0x06)
+      );
+      return !isMouseOrKeyboard;
+    }
+
+    // =========================================================================
+    // 1B. UNIFIED DIAGNOSTIC DATABASE (GLOBAL LIBRARY + PCB BOARD MAPPING)
+    // =========================================================================
     const UNIFIED_DIAGNOSTIC_DB = {
       global_component_library: {
         "BP1048B2": {
+          category: "1_DSP_and_Main_SoC",
           type: "32-bit Audio DSP + Bluetooth 5.0/5.3 SoC",
           operating_voltage: "3.3V (VDD), 5V (VBUS)",
           common_faults: ["Bluetooth tidak dapat dikesan", "Tiada kesan reverb/echo", "Sistem hang"],
           diagnostic_checks: ["Ukur 3.3V pada pin VDD & 1.2V VDDCORE", "Semak ayunan kristal 24MHz (Y1)"]
         },
+        "BP1032A2": {
+          category: "1_DSP_and_Main_SoC",
+          type: "32-bit Audio DSP + Bluetooth SoC (Compact)",
+          operating_voltage: "3.3V (VDD)",
+          common_faults: ["Tiada sambungan Bluetooth", "Audio tersekat-sekat"],
+          diagnostic_checks: ["Ukur voltan 3.3V stabil dari LDO", "Semak isyarat jam BCLK/LRCLK"]
+        },
+        "AC6925A": {
+          category: "1_DSP_and_Main_SoC",
+          type: "Bluetooth Audio SoC + MP3 Decoder",
+          operating_voltage: "3.3V - 5.0V (VBAT)",
+          common_faults: ["Gagal baca kad SD/USB", "Bunyi desis latar tinggi"],
+          diagnostic_checks: ["Ukur pin VBAT (3.7V-4.2V) & VDDIO (3.3V)"]
+        },
+        "QCC3034": {
+          category: "1_DSP_and_Main_SoC",
+          type: "High-Res Bluetooth 5.1 Audio SoC (aptX HD)",
+          operating_voltage: "1.8V / 3.3V (SMPS)",
+          common_faults: ["Gagal masuk mod pairing", "Ralat SPI Flash luaran"],
+          diagnostic_checks: ["Semak voltan SMPS dalaman 1.8V & 1.1V"]
+        },
         "STM32F405": {
+          category: "1_DSP_and_Main_SoC",
           type: "ARM Cortex-M4 MCU (Guitar Multi-Effects / Amp Modeling)",
           operating_voltage: "3.3V (VDD)",
           common_faults: ["Skrin hang / putih", "Tiada komunikasi I2S ke Codec"],
           diagnostic_checks: ["Ukur semua pin VDD/VDDA (3.3V) & VCAP (1.2V)", "Semak pin NRST (3.3V)"]
         },
         "RK3308_DSP": {
+          category: "1_DSP_and_Main_SoC",
           type: "Quad-Core ARM Cortex-A35 Audio SoC (LAVA Smart Guitar)",
           operating_voltage: "3.3V (VCCIO), 1.0V (VDD_CORE)",
           common_faults: ["Sistem OS HILAVA hang", "USB OTG Audio gagal dikesan"],
           diagnostic_checks: ["Ukur PMIC RK805 output 3.3V & 1.8V", "Semak kristal 24MHz"]
         },
         "ACM8623": {
+          category: "2_Audio_Power_Amplifiers",
           type: "Class-D Digital Input (I2S) Stereo Amplifier",
           operating_voltage: "4.5V - 26V (PVDD), 3.3V (DVDD)",
           common_faults: ["Bluetooth sambung tapi tiada bunyi", "Bunyi pecah", "IC panas melampau"],
           diagnostic_checks: ["Ukur PVDD (12V-24V) pada kapasitor 220uF", "Semak isyarat I2S & induktor 100"]
         },
+        "TAS5805M": {
+          category: "2_Audio_Power_Amplifiers",
+          type: "Closed-Loop Class-D Digital Audio Amplifier",
+          operating_voltage: "4.5V - 26.4V (PVDD), 3.3V (DVDD)",
+          common_faults: ["Masuk mod perlindungan (pin FAULT rendah)"],
+          diagnostic_checks: ["Pastikan pin PDN = 3.3V & semak talian I2C SDA/SCL"]
+        },
+        "TPA3116D2": {
+          category: "2_Audio_Power_Amplifiers",
+          type: "50W+50W Class-D Analog Stereo Amplifier",
+          operating_voltage: "4.5V - 26V (VCC)",
+          common_faults: ["Satu saluran senyap", "Terbakar akibat voltan > 26V"],
+          diagnostic_checks: ["Ukur pin SD & MUTE (> 2V untuk aktif)", "Semak rintangan PVCC ke GND"]
+        },
+        "NS4168": {
+          category: "2_Audio_Power_Amplifiers",
+          type: "Mono Filterless Class-D Amplifier (I2S)",
+          operating_voltage: "2.5V - 5.5V (VDD)",
+          common_faults: ["Tiada bunyi pada speaker mudah alih 1-sel"],
+          diagnostic_checks: ["Ukur VDD (3.7V-5V) & pastikan VOP/VON tidak pintas ke GND"]
+        },
         "MAX97220": {
+          category: "2_Audio_Power_Amplifiers",
           type: "DirectDrive Headphone / Line Driver Amp",
           operating_voltage: "2.5V - 5.5V (VDD)",
           common_faults: ["Tiada bunyi pada bicu fon kepala", "Sebelah saluran hilang"],
           diagnostic_checks: ["Semak pin SHDN (tinggi) & voltan negatif PVSS (-VDD)"]
         },
         "TP4056": {
+          category: "3_PMIC_and_Battery_Management",
           type: "1A Standalone Linear Li-Ion Battery Charger",
           operating_voltage: "4.0V - 8.0V (VCC)",
           common_faults: ["Bateri tidak mengecas", "IC terbakar akibat kekutuban terbalik"],
           diagnostic_checks: ["Ukur Pin 4 (VCC=5V) & Pin 5 (BAT)", "Periksa perintang PROG Pin 2 (1.2k ohm)"]
         },
+        "CN3791": {
+          category: "3_PMIC_and_Battery_Management",
+          type: "PWM Switch-Mode Li-Ion Charger (1S/2S/3S)",
+          operating_voltage: "4.5V - 28V (VCC)",
+          common_faults: ["Pengecasan terhenti awal", "MOSFET/diod pintas"],
+          diagnostic_checks: ["Ukur perintang sense antara pin CSP & BAT"]
+        },
+        "AMS1117-3.3": {
+          category: "3_PMIC_and_Battery_Management",
+          type: "1A LDO Linear Voltage Regulator (3.3V)",
+          operating_voltage: "In 4.5V-12V -> Out 3.3V",
+          common_faults: ["Voltan jatuh < 3.0V (DSP restart)", "Pintas 5V terus ke DSP"],
+          diagnostic_checks: ["Ukur Pin 3 (Vin=5V) & Pin 2/Tab (Vout=3.3V)"]
+        },
+        "MT3608": {
+          category: "3_PMIC_and_Battery_Management",
+          type: "DC-DC Step-Up (Boost) Converter",
+          operating_voltage: "In 2V-24V -> Out hingga 28V",
+          common_faults: ["Gagal naikkan voltan ke 12V/24V untuk Amp"],
+          diagnostic_checks: ["Ukur Pin 3 FB (mesti 0.6V) & periksa diod SS34"]
+        },
+        "DW01A": {
+          category: "3_PMIC_and_Battery_Management",
+          type: "1-Cell Li-Ion Battery Protection IC (+ 8205A)",
+          operating_voltage: "2.4V - 4.5V",
+          common_faults: ["Bateri ada 3.8V tapi tiada output (kunci perlindungan)"],
+          diagnostic_checks: ["Ukur pin OD & OC (mesti tinggi) & MOSFET FS8205A"]
+        },
         "ES8388": {
+          category: "4_Audio_Codecs_and_OpAmps",
           type: "Low Power Stereo Audio CODEC (24-bit ADC + DAC)",
           operating_voltage: "3.3V (AVDD, DVDD)",
           common_faults: ["Input gitar/mic tidak dikesan DSP", "Bunyi digital pecah / berdesis"],
           diagnostic_checks: ["Ukur AVDD & DVDD (3.3V)", "Semak MCLK & pin VREF (~1.65V)"]
         },
         "TL072": {
+          category: "4_Audio_Codecs_and_OpAmps",
           type: "Low-Noise JFET Dual Op-Amp (Guitar Preamp / Buffer)",
           operating_voltage: "±4V hingga ±18V (atau +9V / Vref 4.5V)",
           common_faults: ["Isyarat gitar terlalu perlahan / terputus", "Bunyi clipping awal"],
           diagnostic_checks: ["Ukur Pin 8 (VCC+) & Pin 4 (GND)", "Pastikan Vref 4.5V hadir pada input (+)"]
         },
+        "NE5532": {
+          category: "4_Audio_Codecs_and_OpAmps",
+          type: "Dual Low-Noise Op-Amp (Mic Preamp / Tone)",
+          operating_voltage: "±3V hingga ±20V",
+          common_faults: ["Saluran mikrofon senyap / berdengung"],
+          diagnostic_checks: ["Ukur Pin 8 (VCC+) & Pin 4 (VCC-)", "Semak isyarat pada Pin 1 & Pin 7"]
+        },
+        "KT0656M": {
+          category: "5_Wireless_and_Interface_ICs",
+          type: "UHF Wireless Microphone Receiver SoC",
+          operating_voltage: "3.3V (VDD)",
+          common_faults: ["Mic tanpa wayar gagal pair", "Jarak penerimaan pendek"],
+          diagnostic_checks: ["Periksa sambungan antena RF & kristal 24.576MHz"]
+        },
         "HDM_RF_TRANSCEIVER": {
+          category: "5_Wireless_and_Interface_ICs",
           type: "Wireless Microphone Receiver/Transmitter IC",
           operating_voltage: "3.3V (VDD)",
           common_faults: ["Mic tanpa wayar gagal pair", "Isyarat putus-putus"],
           diagnostic_checks: ["Semak soket antena RF1 / U.FL", "Ukur bekalan 3.3V bersebelahan cip"]
         },
+        "CH340C": {
+          category: "5_Wireless_and_Interface_ICs",
+          type: "USB to Serial Interface Chip",
+          operating_voltage: "3.3V / 5V",
+          common_faults: ["Peranti tidak dikesan PC semasa kemas kini firmware"],
+          diagnostic_checks: ["Semak talian D+/D- & pin V3 (3.3V)"]
+        },
         "USBLC6-2SC6": {
+          category: "5_Wireless_and_Interface_ICs",
           type: "USB 2.0 ESD Protection Array",
           operating_voltage: "5V (VBUS)",
           common_faults: ["USB gagal dikesan PC/telefon akibat statik (ESD)", "D+/D- pintas ke GND"],
           diagnostic_checks: ["Uji mod diod multimeter pada pin D+/D- ke GND"]
         },
         "ELEC_CAP_220UF_25V": {
+          category: "6_Critical_Passive_and_Electromechanical",
           type: "SMD Electrolytic Capacitor (220uF, 25V)",
           operating_voltage: "Max 25V DC",
           common_faults: ["Bunyi dengung (hum)", "Sistem terpadam bila bass kuat"],
           diagnostic_checks: ["Periksa fizikal & ukur nilai ESR/kapasitans"]
         },
+        "ELEC_CAP_100UF_16V": {
+          category: "6_Critical_Passive_and_Electromechanical",
+          type: "SMD Electrolytic Capacitor (100uF, 16V)",
+          operating_voltage: "Max 16V DC",
+          common_faults: ["Gangguan bunyi pada litar RF/preamp"],
+          diagnostic_checks: ["Ukur voltan DC & riak (ripple) merentasi kapasitor"]
+        },
         "POWER_INDUCTOR_100": {
+          category: "6_Critical_Passive_and_Electromechanical",
           type: "Shielded SMD Power Inductor (10uH - Marking '100')",
           operating_voltage: "2A - 5A",
           common_faults: ["Teras ferit retak (bunyi herot)", "Gegelung putus (satu saluran mati)"],
           diagnostic_checks: ["Uji keterusan (continuity) merentasi pad (< 0.5 ohm)"]
         },
         "JACK_635MM_TRS": {
+          category: "6_Critical_Passive_and_Electromechanical",
           type: "6.35mm (1/4 inch) Audio Jack",
           operating_voltage: "Signal Level",
           common_faults: ["Pateri retak (cold solder)", "Sesentuh suis dalaman bengkok"],
           diagnostic_checks: ["Uji keterusan Tip/Ring/Sleeve & pateri semula kaki PCB"]
         },
+        "JACK_35MM_AUX": {
+          category: "6_Critical_Passive_and_Electromechanical",
+          type: "3.5mm (1/8 inch) Stereo Audio Jack",
+          operating_voltage: "Signal Level",
+          common_faults: ["Pin dalaman longgar (bunyi mono sahaja)"],
+          diagnostic_checks: ["Uji keterusan saluran L, R & GND ke perintang siri"]
+        },
         "CRYSTAL_24MHZ": {
+          category: "6_Critical_Passive_and_Electromechanical",
           type: "24.000MHz SMD Quartz Crystal Resonator",
           operating_voltage: "Oscillation Signal",
           common_faults: ["DSP mati total atau Bluetooth gagal akibat kristal rosak"],
@@ -309,7 +466,7 @@
         "ENYA-DSP-MAIN-V2": {
           board_code: "ENYA-DSP-MAIN-V2",
           board_name: "Enya Smart Guitar Mainboard (NEXG / Inspire Series)",
-          signal_flow: "Piezo/Magnetic Pickup -> Preamp (U4: TL072) -> Codec (U3: ES8388) <-> I2S <-> Main MCU/DSP (U1: STM32F405 / U2: BP1048B2) -> Class-D Amp (U5: ACM8623)",
+          signal_flow: "Piezo/Magnetic Pickup -> Preamp (U_OPAMP: TL072) -> Codec (U_CODEC: ES8388) <-> I2S <-> Main MCU/DSP (U1: STM32F405 / BP1048B2) -> Class-D Amp (U_AMP: ACM8623)",
           mapped_components: [
             { designator: "U1", component_ref: "STM32F405", role: "Pemproses Utama DSP & Kawalan Gitar" },
             { designator: "U2", component_ref: "BP1048B2", role: "Modul Bluetooth Audio & Kesan Bunyi" },
@@ -354,8 +511,10 @@
             { designator: "U12", component_ref: "HDM_RF_TRANSCEIVER", role: "Penerima Mikrofon Tanpa Wayar" },
             { designator: "L3 (x4)", component_ref: "POWER_INDUCTOR_100", role: "Penapis Output Class-D" },
             { designator: "C_MAIN (x2)", component_ref: "ELEC_CAP_220UF_25V", role: "Penapis Kuasa Utama PVDD" },
+            { designator: "C1", component_ref: "ELEC_CAP_100UF_16V", role: "Penapis Kuasa Litar RF Bawah" },
             { designator: "Y1", component_ref: "CRYSTAL_24MHZ", role: "Kristal Osilator Utama 24MHz" },
-            { designator: "J_635", component_ref: "JACK_635MM_TRS", role: "Bicu Input Mikrofon / Gitar 6.35mm" }
+            { designator: "J_635", component_ref: "JACK_635MM_TRS", role: "Bicu Input Mikrofon / Gitar 6.35mm" },
+            { designator: "J_35", component_ref: "JACK_35MM_AUX", role: "Bicu Input AUX / Fon Kepala 3.5mm" }
           ]
         }
       }
@@ -363,15 +522,16 @@
 
     let currentDetectedBoardId = '';
 
+    // Padankan label peranti audio / USB HID secara automatik ke Board ID
     function autoResolveBoardId(deviceLabel = '', vendorId = null) {
       const lower = deviceLabel.toLowerCase();
-      if (vendorId === 0x0483 || vendorId === 0x1235 || /(enya|nexg|inspire)/i.test(lower)) {
+      if (vendorId === 0x0483 || vendorId === 0x1235 || lower.includes('enya') || lower.includes('nexg') || lower.includes('inspire')) {
         return 'ENYA-DSP-MAIN-V2';
       }
-      if (vendorId === 0x2207 || /lava/i.test(lower)) {
+      if (vendorId === 0x2207 || lower.includes('lava')) {
         return 'LAVA-RK-DSP-V4';
       }
-      if (/(karaoke|2015-v-9|speaker)/i.test(lower)) {
+      if (lower.includes('karaoke') || lower.includes('2015-v-9') || lower.includes('speaker')) {
         return '2015-V-9';
       }
       return 'TEMPLATE_SMART_GUITAR_DSP';
@@ -391,7 +551,7 @@
       document.getElementById('pcbComponentGrid').innerHTML = '';
     }
 
-    function applyDetectedPcb(boardId, sourceReason = 'Auto-Detect', rawDeviceName = '') {
+    function applyDetectedPcb(boardId, sourceReason = 'Auto-Detect') {
       const board = UNIFIED_DIAGNOSTIC_DB.board_mappings[boardId];
       const lib = UNIFIED_DIAGNOSTIC_DB.global_component_library;
       if (!board) {
@@ -403,8 +563,7 @@
       const autoBox = document.getElementById('pcbAutoDisplay');
       const autoText = document.getElementById('pcbAutoText');
       autoBox.className = 'pcb-auto-box detected';
-      const hwTag = rawDeviceName ? ` (${rawDeviceName})` : '';
-      autoText.textContent = `PCB: ${board.board_name} [Code: ${board.board_code}]${hwTag}`;
+      autoText.textContent = `PCB: ${board.board_name} [Code: ${board.board_code}]`;
 
       document.getElementById('pcbInspectorTitle').textContent = `PCB Map: ${board.board_name} [Code: ${board.board_code}]`;
       document.getElementById('pcbCountBadge').className = 'badge badge-online';
@@ -427,6 +586,9 @@
       }).join('');
     }
 
+    // =========================================================================
+    // 2. INSTRUMENT MODULE DEFINITIONS & SESSION TRACKING
+    // =========================================================================
     const modules = [
       { id: 'mcu', port: 'USB-C / MCU', code: 'MOD-01', name: 'Guitar Main Board MCU', detail: 'No smart guitar connected', status: 'OFFLINE' },
       { id: 'pickup', port: 'ADC-IN1', code: 'MOD-02', name: 'Guitar Pickup / Preamp', detail: 'Awaiting external USB audio', status: 'OFFLINE' },
@@ -442,10 +604,13 @@
     let animFrameId = null;
     let hidPacketCount = 0;
     let activeHidDevice = null;
-    let activeUsbDevice = null;
+    let sessionStartTime = null;
     let peakRmsDb = -96.0;
     let lastDetectedFreq = '0.0 Hz';
 
+    // =========================================================================
+    // 3. UI & LOGGING HELPERS
+    // =========================================================================
     function logMsg(text, type = 'info') {
       const logEl = document.getElementById('logOutput');
       const time = new Date().toLocaleTimeString('en-GB', { hour12: false });
@@ -495,8 +660,334 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
+    // =========================================================================
+    // 4. FILTERED AUDIO ENUMERATION (HIDES ALL PHONE & LAPTOP MICROPHONES)
+    // =========================================================================
     async function getExternalInstrumentAudioDevices() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
       const allDevices = await navigator.mediaDevices.enumerateDevices();
-      const audioInputs = allDevices.filter(d => d.kind === 'audioinput');
-      log
+      const externalOnly = allDevices.filter(d => d.kind === 'audioinput' && isExternalInstrumentAudio(d));
+      const select = document.getElementById('audioSourceSelect');
+      const prevVal = select.value;
+      select.innerHTML = '';
+      if (externalOnly.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'No External Instrument Audio Detected';
+        select.appendChild(opt);
+      } else {
+        externalOnly.forEach(dev => {
+          const opt = document.createElement('option');
+          opt.value = dev.deviceId;
+          opt.textContent = `🎸 ${dev.label}`;
+          select.appendChild(opt);
+        });
+        if (prevVal && externalOnly.some(d => d.deviceId === prevVal)) {
+          select.value = prevVal;
+        }
+      }
+      return externalOnly;
+    }
+
+    // =========================================================================
+    // 5. INSTRUMENT USB AUDIO DSP READER (ENYA NEXG II / USB AUDIO CLASS)
+    // =========================================================================
+    async function startInstrumentAudioDSP() {
+      try {
+        let externalAudio = await getExternalInstrumentAudioDevices();
+        if (externalAudio.length === 0) {
+          const tempStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          tempStream.getTracks().forEach(t => t.stop());
+          externalAudio = await getExternalInstrumentAudioDevices();
+        }
+        if (externalAudio.length === 0) {
+          document.getElementById('audioStatusBadge').className = 'badge badge-offline';
+          document.getElementById('audioStatusBadge').textContent = 'NO USB AUDIO';
+          document.getElementById('valUsbBus').textContent = 'DISCONNECTED';
+          document.getElementById('valSampleRate').textContent = 'N/A';
+          document.getElementById('valRmsLevel').textContent = '-∞ dBFS';
+          document.getElementById('valFreq').textContent = '0.0 Hz';
+          document.getElementById('rmsBar').style.width = '0%';
+          logMsg('No external USB Guitar Audio detected (built-in phone/laptop mics ignored). Ensure guitar is ON and USB Audio/OTG is enabled.', 'warn');
+          return false;
+        }
+
+        const selectedId = document.getElementById('audioSourceSelect').value || externalAudio[0].deviceId;
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+        }
+
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            deviceId: { exact: selectedId },
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          }
+        });
+
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(mediaStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 2048;
+        source.connect(analyser);
+
+        const track = mediaStream.getAudioTracks()[0];
+        const settings = track.getSettings();
+        const chCount = settings.channelCount || 1;
+
+        document.getElementById('audioStatusBadge').className = 'badge badge-online';
+        document.getElementById('audioStatusBadge').textContent = 'USB AUDIO ACTIVE';
+        document.getElementById('valUsbBus').textContent = track.label.slice(0, 22);
+        document.getElementById('valSampleRate').textContent = `${audioCtx.sampleRate} Hz / ${chCount}CH`;
+
+        updateModule('pickup', 'ACTIVE', `${track.label.slice(0, 24)} (${audioCtx.sampleRate}Hz)`);
+        updateModule('dsp', 'SYNCED', `USB OTG Audio Clock Locked @ ${audioCtx.sampleRate}Hz`);
+        updateModule('jack', 'SIGNAL OK', 'Digital USB-C / TRS Bus Ready');
+        updateModule('controls', 'ACTIVE', 'Live Preamp Gain Monitoring');
+
+        // Auto-detect PCB Nama & Code berdasarkan USB Audio Device Label
+        const detectedBoardId = autoResolveBoardId(track.label, null);
+        applyDetectedPcb(detectedBoardId, 'USB Audio Auto-Detect');
+        const boardObj = UNIFIED_DIAGNOSTIC_DB.board_mappings[detectedBoardId];
+        logMsg(`Instrument USB Audio locked: ${track.label} (${audioCtx.sampleRate} Hz) -> Auto-detected PCB: ${boardObj.board_name} [${boardObj.board_code}]`, 'ok');
+
+        renderAudioLoop();
+        return true;
+      } catch (err) {
+        logMsg(`USB Audio DSP error: ${err.message}`, 'err');
+        return false;
+      }
+    }
+
+    function autoCorrelate(buf, sampleRate) {
+      let size = buf.length;
+      let rms = 0;
+      for (let i = 0; i < size; i++) {
+        const val = buf[i];
+        rms += val * val;
+      }
+      rms = Math.sqrt(rms / size);
+      if (rms < 0.01) return -1;
+
+      let r1 = 0, r2 = size - 1, thres = 0.2;
+      for (let i = 0; i < size / 2; i++) {
+        if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+      }
+      for (let i = 1; i < size / 2; i++) {
+        if (Math.abs(buf[size - i]) < thres) { r2 = size - i; break; }
+      }
+      buf = buf.slice(r1, r2);
+      size = buf.length;
+
+      const c = new Array(size).fill(0);
+      for (let i = 0; i < size; i++) {
+        for (let j = 0; j < size - i; j++) {
+          c[i] = c[i] + buf[j] * buf[j + i];
+        }
+      }
+      let d = 0;
+      while (c[d] > c[d + 1]) d++;
+      let maxval = -1, maxpos = -1;
+      for (let i = d; i < size; i++) {
+        if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
+      }
+      let T0 = maxpos;
+      return sampleRate / T0;
+    }
+
+    function renderAudioLoop() {
+      if (!analyser) return;
+      const bufferLength = analyser.fftSize;
+      const dataArray = new Float32Array(bufferLength);
+      analyser.getFloatTimeDomainData(dataArray);
+
+      let sumSquares = 0;
+      for (let i = 0; i < bufferLength; i++) {
+        sumSquares += dataArray[i] * dataArray[i];
+      }
+      const rms = Math.sqrt(sumSquares / bufferLength);
+      const db = rms > 0.00001 ? (20 * Math.log10(rms)) : -96.0;
+      if (db > peakRmsDb) peakRmsDb = db;
+
+      const pct = Math.min(100, Math.max(0, ((db + 60) / 60) * 100));
+      document.getElementById('valRmsLevel').textContent = `${db.toFixed(1)} dBFS`;
+      document.getElementById('rmsBar').style.width = `${pct}%`;
+
+      const pitch = autoCorrelate(dataArray, audioCtx.sampleRate);
+      if (pitch > 50 && pitch < 1500) {
+        lastDetectedFreq = `${pitch.toFixed(1)} Hz`;
+        document.getElementById('valFreq').textContent = lastDetectedFreq;
+      }
+
+      const canvas = document.getElementById('scopeCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#080b12';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.beginPath();
+      const sliceWidth = canvas.width / bufferLength;
+      let x = 0;
+      for (let i = 0; i < bufferLength; i++) {
+        const v = dataArray[i] * 2.5;
+        const y = (canvas.height / 2) + (v * (canvas.height / 2));
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+        x += sliceWidth;
+      }
+      ctx.stroke();
+
+      animFrameId = requestAnimationFrame(renderAudioLoop);
+    }
+
+    // =========================================================================
+    // 6. SMART INSTRUMENT USB HID / MIDI / SERIAL TELEMETRY LINK
+    // =========================================================================
+    async function connectInstrumentHID() {
+      if (!('hid' in navigator)) {
+        logMsg('WebHID not supported in this browser mode.', 'warn');
+        return false;
+      }
+      try {
+        const devices = await navigator.hid.requestDevice({ filters: SMART_INSTRUMENT_FILTERS });
+        const validDevices = devices.filter(isExternalSmartInstrumentHID);
+        if (validDevices.length === 0) {
+          logMsg('No external smart instrument HID selected.', 'warn');
+          return false;
+        }
+        activeHidDevice = validDevices[0];
+        if (!activeHidDevice.opened) await activeHidDevice.open();
+
+        const vidHex = activeHidDevice.vendorId.toString(16).toUpperCase().padStart(4, '0');
+        const pidHex = activeHidDevice.productId.toString(16).toUpperCase().padStart(4, '0');
+        const devLabel = activeHidDevice.productName || `USB-HID (${vidHex}:${pidHex})`;
+
+        document.getElementById('hidStatusBadge').className = 'badge badge-online';
+        document.getElementById('hidStatusBadge').textContent = 'MCU LINKED';
+        document.getElementById('valMcuId').textContent = devLabel.slice(0, 22);
+        document.getElementById('valHidPackets').textContent = 'HID STREAMING';
+        document.getElementById('valLastFrame').textContent = `Connected: ${devLabel} [VID:0x${vidHex} PID:0x${pidHex}]`;
+
+        updateModule('mcu', 'ACTIVE', `${devLabel} (0x${vidHex}:0x${pidHex})`);
+        updateModule('speaker', 'ACTIVE', 'Internal Amp & BT Telemetry Synced');
+
+        // Auto-detect PCB Nama & Code berdasarkan USB VID/PID & Product Name
+        const detectedBoardId = autoResolveBoardId(devLabel, activeHidDevice.vendorId);
+        applyDetectedPcb(detectedBoardId, `USB HID 0x${vidHex}:0x${pidHex}`);
+        const boardObj = UNIFIED_DIAGNOSTIC_DB.board_mappings[detectedBoardId];
+        logMsg(`Smart Instrument MCU linked: ${devLabel} (VID: 0x${vidHex}, PID: 0x${pidHex}) -> PCB: ${boardObj.board_name} [${boardObj.board_code}]`, 'ok');
+
+        activeHidDevice.addEventListener('inputreport', (e) => {
+          hidPacketCount++;
+          document.getElementById('valHidPackets').textContent = `PKTS: ${hidPacketCount}`;
+          const bytes = new Uint8Array(e.data.buffer);
+          const hexPreview = Array.from(bytes.slice(0, 8)).map(b => b.toString(16).padStart(2, '0')).join(' ');
+          document.getElementById('valLastFrame').textContent = `Report ID 0x${e.reportId.toString(16)} | Data: ${hexPreview}`;
+        });
+        return true;
+      } catch (err) {
+        logMsg(`HID link skipped or cancelled: ${err.message}`, 'warn');
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 7. SCAN & SYNC / STOP & GMAIL REPORT EXPORT
+    // =========================================================================
+    async function startScanAndSync() {
+      sessionStartTime = new Date();
+      peakRmsDb = -96.0;
+      hidPacketCount = 0;
+
+      document.getElementById('btnScanSync').disabled = true;
+      document.getElementById('btnStopSync').disabled = false;
+
+      const autoBox = document.getElementById('pcbAutoDisplay');
+      const autoText = document.getElementById('pcbAutoText');
+      autoBox.className = 'pcb-auto-box scanning';
+      autoText.textContent = 'PCB: SCANNING HARDWARE BUS...';
+
+      logMsg('Starting Smart Instrument hardware scan & sync...', 'info');
+
+      const audioDetected = await startInstrumentAudioDSP();
+      const hidDetected = await connectInstrumentHID();
+
+      if (!audioDetected && !hidDetected) {
+        setPcbStandby();
+        logMsg('No compatible USB instrument detected. Returned PCB status to STANDBY.', 'warn');
+      }
+    }
+
+    async function stopScanAndSync() {
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      if (audioCtx) {
+        await audioCtx.close();
+        audioCtx = null;
+      }
+      if (activeHidDevice && activeHidDevice.opened) {
+        await activeHidDevice.close();
+        activeHidDevice = null;
+      }
+      clearOscilloscope();
+
+      document.getElementById('audioStatusBadge').className = 'badge badge-offline';
+      document.getElementById('audioStatusBadge').textContent = 'STOPPED';
+      document.getElementById('hidStatusBadge').className = 'badge badge-offline';
+      document.getElementById('hidStatusBadge').textContent = 'UNLINKED';
+      document.getElementById('rmsBar').style.width = '0%';
+      document.getElementById('btnScanSync').disabled = false;
+      document.getElementById('btnStopSync').disabled = true;
+
+      const boardInfo = UNIFIED_DIAGNOSTIC_DB.board_mappings[currentDetectedBoardId];
+      const logText = document.getElementById('logOutput').innerText;
+
+      const reportBody = [
+        `INST-DIAG PRO — HARDWARE DIAGNOSTIC REPORT`,
+        `Timestamp: ${new Date().toLocaleString('en-GB')}`,
+        `Detected PCB Profile: ${boardInfo ? `${boardInfo.board_name} [Code: ${boardInfo.board_code}]` : 'N/A'}`,
+        `Signal Flow: ${boardInfo ? boardInfo.signal_flow : 'N/A'}`,
+        `Peak Pickup RMS: ${peakRmsDb.toFixed(1)} dBFS`,
+        `Last Detected Pitch: ${lastDetectedFreq}`,
+        `HID Telemetry Packets: ${hidPacketCount}`,
+        ``,
+        `--- MODULE STATUS ---`,
+        ...modules.map(m => `[${m.code}] ${m.name}: ${m.status} (${m.detail})`),
+        ``,
+        `--- SESSION LOG ---`,
+        logText
+      ].join('\n');
+
+      logMsg(`Session stopped. Preparing diagnostic copy for ${TARGET_GMAIL}...`, 'ok');
+
+      const subject = encodeURIComponent(`Inst-Diag Pro Report [${boardInfo ? boardInfo.board_code : 'UNIDENTIFIED'}] - ${new Date().toLocaleDateString('en-GB')}`);
+      const body = encodeURIComponent(reportBody);
+      window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${TARGET_GMAIL}&su=${subject}&body=${body}`, '_blank');
+
+      // Kembalikan paparan PCB kepada mode STANDBY selepas selesai
+      setPcbStandby();
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.getElementById('btnScanSync').addEventListener('click', startScanAndSync);
+    document.getElementById('btnStopSync').addEventListener('click', stopScanAndSync);
+    document.getElementById('btnClearLog').addEventListener('click', () => {
+      document.getElementById('logOutput').innerHTML = '';
+    });
+
+    renderModules();
+    setPcbStandby();
+    getExternalInstrumentAudioDevices();
+    logMsg('Inst-Diag Pro in STANDBY mode. Connect cable and press Scan & Sync Instrument to auto-detect PCB.', 'ok');
+  </script>
+</body>
+</html>
