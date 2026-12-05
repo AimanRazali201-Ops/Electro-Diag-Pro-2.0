@@ -287,6 +287,163 @@
     // =========================================================================
     const UNIFIED_DIAGNOSTIC_DB = {
       global_component_library: {
+        // ================= INSPIRE_PRO_MAIN_V001 COMPONENTS (A - Z) =================
+    "ACME ACM8625P (U12)": {
+      type: "Digital Class-D Audio Amplifier IC (Marking: F2325, 28-Pin TSSOP)",
+      operating_voltage: "4.5V - 14.4V (PVDD) / 3.3V (DVDD)",
+      common_faults: ["No internal speaker audio output", "Distorted/clipping speaker output", "Thermal shutdown / shorted output stage"],
+      diagnostic_checks: ["Measure PVDD supply rail & 3.3V DVDD", "Check I2S BCLK/LRCLK/SDATA input & LC filter inductors (L12)"]
+    },
+    "B1117 / AMS1117": {
+      type: "Low-Dropout (LDO) Linear Voltage Regulator (Marking: 45R0 50C, SOT-223)",
+      operating_voltage: "5.0V IN -> 3.3V OUT",
+      common_faults: ["No 3.3V logic/DSP rail", "Regulator overheating due to downstream short"],
+      diagnostic_checks: ["Measure Pin 3 (VIN ~5V) and Pin 2/Tab (VOUT 3.3V)", "Check resistance to GND on VOUT rail"]
+    },
+    "C1 - C332 (SMD MLCC Array)": {
+      type: "Multilayer Ceramic Capacitors (C1-C10, C13-C21, C23-C30, C33-C41, C45-C48, C50-C67, C69-C125, C155-C199, C201-C332)",
+      operating_voltage: "3.3V - 16V",
+      common_faults: ["Shorted decoupling capacitor dragging down power rail", "Open AC-coupling capacitor causing weak/thin audio"],
+      diagnostic_checks: ["Continuity/diode mode check across decoupling caps on shorted rails", "Inspect for cracked SMD bodies near mounting holes"]
+    },
+    "C42 / C43 / C44 / C49 (220uF 16V RVT)": {
+      type: "Aluminum Electrolytic Bulk Filter Capacitors (5x 220uF, 16V SMD)",
+      operating_voltage: "5V - 12V",
+      common_faults: ["Power supply ripple / audible hum", "Bulging or dried-out capacitor causing unstable boot"],
+      diagnostic_checks: ["Measure ESR and capacitance value", "Check DC rail stability under speaker load"]
+    },
+    "C68 (47uF 16V RVT)": {
+      type: "Aluminum Electrolytic Audio/Power Filter Capacitor (47uF, 16V SMD, near 6.35mm jack)",
+      operating_voltage: "3.3V - 12V",
+      common_faults: ["Noise/hum on 6.35mm output stage", "High ESR"],
+      diagnostic_checks: ["Check voltage across C68 and test ESR"]
+    },
+    "Capacitor 2.2uF 50V VT (x3)": {
+      type: "Aluminum Electrolytic Audio Coupling Capacitors (3x 2.2uF, 50V SMD, near JK3)",
+      operating_voltage: "Audio AC Signal / Bias",
+      common_faults: ["Missing left or right channel on 3.5mm headphone output", "DC offset pop on headphone insertion"],
+      diagnostic_checks: ["Check continuity/capacitance between audio driver and JK3 pins"]
+    },
+    "CN3762 (U7)": {
+      type: "Multi-Cell Battery Charge Controller IC (Marking: 67233, 8-Pin SOP)",
+      operating_voltage: "5V - 15V USB/Adapter IN -> 8.4V/12.6V Li-Ion BAT",
+      common_faults: ["Battery not charging", "Charging LED stuck or blinking fault", "No charge current"],
+      diagnostic_checks: ["Measure VCC input, BAT pin voltage, and sense resistor drop", "Inspect surrounding inductors (L9) and Schottky diodes"]
+    },
+    "Crystal Oscillator (Y_C159)": {
+      type: "Cylindrical Metal Tuning-Fork Crystal Oscillator (near C159)",
+      operating_voltage: "1.8V - 3.3V (Oscillation)",
+      common_faults: ["DSP/MCU fails to boot or clock", "USB audio enumeration failure"],
+      diagnostic_checks: ["Check clock waveform with oscilloscope on both pins", "Inspect solder joints on metal can"]
+    },
+    "D2 / D3 / D4 / D5 / D13": {
+      type: "SMD Rectifier & Schottky Barrier Diodes",
+      operating_voltage: "0.2V - 0.7V Forward Drop",
+      common_faults: ["Shorted reverse-polarity/flyback diode", "Open diode blocking DC-DC boost/buck rail"],
+      diagnostic_checks: ["Test in Diode Mode (expect ~0.2V-0.4V for Schottky, OL in reverse)"]
+    },
+    "GK5553 / GK5554 (U5 & Adjacent)": {
+      type: "8-Pin SMD Audio Op-Amp / Power Management ICs (x2)",
+      operating_voltage: "3.3V - 9V",
+      common_faults: ["No preamp/pickup signal", "Distorted analog stage or missing analog bias"],
+      diagnostic_checks: ["Measure VCC pin and mid-rail VREF bias voltage", "Trace analog audio in/out pins"]
+    },
+    "Inductor 2R2 (L7)": {
+      type: "SMD Shielded Power Inductor (2.2uH)",
+      operating_voltage: "Switching DC-DC Rail",
+      common_faults: ["Open winding or cracked ferrite core causing dead DC-DC rail"],
+      diagnostic_checks: ["Verify near-0 ohm continuity across inductor pads"]
+    },
+    "Inductor 4R7 (L5, L9)": {
+      type: "SMD Shielded Power Inductors (2x 4.7uH)",
+      operating_voltage: "Switching DC-DC / Charger Rail",
+      common_faults: ["No buck/boost output voltage", "Overheating due to shorted switching IC"],
+      diagnostic_checks: ["Check continuity (<1 ohm) and switching waveform at switch node"]
+    },
+    "Inductor 100 (L8, L10, L12 & Adj)": {
+      type: "SMD Shielded Power & Class-D Output Filter Inductors (4x 10uH)",
+      operating_voltage: "Class-D Speaker PWM / Power Rail",
+      common_faults: ["Dead speaker channel if open", "Excessive EMI/distortion if core damaged"],
+      diagnostic_checks: ["Check continuity between ACM8625P output pins and speaker header"]
+    },
+    "Inductor 220 (Center Power)": {
+      type: "Large SMD Shielded Power Inductor (22uH, center power section)",
+      operating_voltage: "Main Boost/Buck Converter Rail",
+      common_faults: ["Main system power failure", "Audible coil whine under load"],
+      diagnostic_checks: ["Measure DC voltage on both sides and inspect solder fillets"]
+    },
+    "JK3 (3.5mm Stereo Jack)": {
+      type: "3.5mm TRS/TRRS Stereo Headphone/Aux Jack (Bottom edge)",
+      operating_voltage: "Line / Headphone Level",
+      common_faults: ["One channel dead", "Internal detection switch stuck muting main speaker"],
+      diagnostic_checks: ["Test tip/ring/sleeve continuity and detect-switch pin state with plug inserted/removed"]
+    },
+    "NCE4435 (1RS21)": {
+      type: "P-Channel Enhancement Mode Power MOSFET (SOP-8, center section)",
+      operating_voltage: "3.3V - 16V (Battery / Load Switch)",
+      common_faults: ["Board will not power on from battery", "MOSFET shorted Drain-to-Source"],
+      diagnostic_checks: ["Measure Source (Pins 1-3), Gate (Pin 4), and Drain (Pins 5-8) voltages"]
+    },
+    "P1 / P2 / P4 (JST Headers)": {
+      type: "White Wire-to-Board JST Connectors (P1 4-Pin, P2 4-Pin, P4 Micro)",
+      operating_voltage: "3.3V - 12V / Audio / Control",
+      common_faults: ["Loose harness connection", "Bent pins or cracked PCB solder joints"],
+      diagnostic_checks: ["Inspect pin retention and verify continuity to harness wires"]
+    },
+    "Phone Jack 6.35mm (1/4 Inch)": {
+      type: "Heavy-Duty 6.35mm TRS/TS Instrument/Line Output Socket (Bottom center)",
+      operating_voltage: "Instrument / Line Level",
+      common_faults: ["Crackling audio or intermittent output", "Bent tip contact spring or lifted pads"],
+      diagnostic_checks: ["Test contact tension with 6.35mm plug and check solder joints on bottom side"]
+    },
+    "Pin Header (Dual-Row Black)": {
+      type: "Board-to-Board Dual-Row Interconnect Header Strip",
+      operating_voltage: "3.3V / 5V / I2S / SPI / Audio Bus",
+      common_faults: ["Oxidation or incomplete seating between main board and companion board", "Cold solder joints on back"],
+      diagnostic_checks: ["Clean contacts with contact cleaner and verify continuity across mated boards"]
+    },
+    "Q1 - Q14 (SMD Transistors/MOSFETs)": {
+      type: "SOT-23 Small-Signal Transistors & Mute/Switching MOSFETs (Q1, Q2, Q3, Q4, Q6, Q8, Q9, Q10, Q12, Q13, Q14)",
+      operating_voltage: "3.3V - 12V",
+      common_faults: ["Audio output stuck muted (mute transistor shorted)", "Power rail enable signal not switching"],
+      diagnostic_checks: ["Check Gate/Base control voltage and Drain-Source/Collector-Emitter switching state"]
+    },
+    "R1 - R241 (SMD Chip Resistors)": {
+      type: "SMD Thick-Film Chip Resistors (R1-R10, R17-R34, R41-R73, R76-R103, R122-R138, R175-R241)",
+      operating_voltage: "0V - 16V",
+      common_faults: ["Open current-sense or gate resistor", "Liquid damage corrosion causing drifted resistance"],
+      diagnostic_checks: ["Measure resistance in-circuit/out-of-circuit against silkscreen/marking code"]
+    },
+    "TP26 / TP27 (Test Points)": {
+      type: "Exposed Gold/Tin PCB Diagnostic Test Points",
+      operating_voltage: "Logic / Rail Reference",
+      common_faults: ["Used for factory firmware/signal verification"],
+      diagnostic_checks: ["Probe with multimeter or oscilloscope for rail/clock verification"]
+    },
+    "U3 (Audio/Signal IC)": {
+      type: "Multi-Pin SMD Audio/Signal Processing IC (near C21 & Crystal)",
+      operating_voltage: "3.3V",
+      common_faults: ["No audio processing/effects", "USB or codec communication dropout"],
+      diagnostic_checks: ["Verify 3.3V supply pins and crystal clock activity"]
+    },
+    "U6 (33178 / PP20)": {
+      type: "8-Pin SMD Dual Operational Amplifier / Driver IC",
+      operating_voltage: "3.3V - 12V",
+      common_faults: ["No analog output or heavy distortion", "DC offset on output pins"],
+      diagnostic_checks: ["Check VCC supply pin and compare non-inverting (+) vs inverting (-) input voltages"]
+    },
+    "U10 (Multi-Pin QFN/SMD IC)": {
+      type: "Multi-Pin SMD Controller / Audio Interface IC (near C35 / C47)",
+      operating_voltage: "3.3V",
+      common_faults: ["Control/UI unresponsive or missing digital audio routing"],
+      diagnostic_checks: ["Inspect QFN perimeter solder fillets and verify 3.3V VDD pins"]
+    },
+    "ZD2 / ZD5 / ZD6 / ZD8 / ZD9": {
+      type: "SMD Zener Voltage Clamping & ESD Protection Diodes",
+      operating_voltage: "3.3V - 15V Zener Breakdown",
+      common_faults: ["Shorted Zener diode clamping audio jack or USB/power line to GND"],
+      diagnostic_checks: ["Measure in Diode Mode; replace if shorted (<0.05V both directions)"]
+    },
         "STM32F405": {
           type: "Main Guitar DSP & USB Audio Class-Compliant Controller",
           operating_voltage: "3.3V (VDD)",
